@@ -12,7 +12,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 # KONFIGURASI HALAMAN STREAMLIT
 # =====================================================================
 st.set_page_config(
-    page_title="Spesial dari Repan untuk Mimah 💙",
+    page_title="Spesial untuk Mimah 💙",
     page_icon="🌸",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -914,5 +914,5 @@ components.html(MEADOW_HTML, height=850)
 # =====================================================================
 # TOMBOL NATIVE MEMBUKA POP-UP DIALOG KONVERTER BSI
 # =====================================================================
-if st.button("📄 Convert BSI"):
+if st.button("📄 Convert"):
     dialog_konverter()
