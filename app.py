@@ -505,47 +505,62 @@ def dialog_konverter():
     st.markdown(
         f"""
         <div class="daily-banner">
-            <div class="daily-badge">{hari_ini.strftime('%d %B %Y')}</div>
+            <div class="daily-badge">Spesial untuk Mimah • {hari_ini.strftime('%d %B %Y')}</div>
             <p class="daily-quote">“{pesan_hari_ini}”</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    berkas = st.file_uploader("🌸 Unggah PDF Laporan keuangannya di sini", type=["pdf"])
+    berkas = st.file_uploader("🌸  Unggah PDF Laporan keuangannya di sini", type=["pdf"])
 
     if berkas is not None:
-        with st.spinner("Sebentar ya sayang, lagi merapikan datanya... 🌸"):
-            meta, df_hasil = parse_bsi_pdf(berkas.read())
+        pdf_bytes = berkas.getvalue()
+        if not pdf_bytes:
+            st.error("File PDF terbaca kosong (0 byte). Coba unggah ulang file-nya ya sayang.")
+            return
 
-        if not df_hasil.empty:
-            cek = validasi_hasil(meta, df_hasil)
-            semua_ok = all(l for _, l, _ in cek)
-            if semua_ok:
-                st.balloons()
-                st.success(f"Berhasil! **{len(df_hasil)} transaksi** rekening **{meta.get('Account', '-')}** 100% cocok 💙")
-
-            k1, k2, k3, k4 = st.columns(4)
-            k1.metric("Opening Balance", f"IDR {meta.get('Opening Balance', '0')}")
-            k2.metric("Closing Balance", f"IDR {meta.get('Closing Balance', '0')}")
-            k3.metric("Total Debit", f"IDR {meta.get('Total Debit Amount', '0')}", f"{meta.get('Total Debit Record', '0')} trx")
-            k4.metric("Total Credit", f"IDR {meta.get('Total Credit Amount', '0')}", f"{meta.get('Total Credit Record', '0')} trx")
-
-            with st.expander("🔍 Detail Pemeriksaan Otomatis", expanded=not semua_ok):
-                for nama, lulus, rincian in cek:
-                    st.write(f"{'✅' if lulus else '❌'} **{nama}**: {rincian}")
-
-            st.dataframe(df_hasil.drop(columns=["Halaman"]), use_container_width=True, height=220)
-
-            excel_bytes = generate_excel(meta, df_hasil, cek)
-            st.download_button(
-                label="📥 Unduh Hasil Excel (.xlsx)",
-                data=excel_bytes,
-                file_name=berkas.name.rsplit(".", 1)[0] + ".xlsx",
-                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                use_container_width=True,
+        try:
+            with st.spinner("Sebentar ya sayang, lagi merapikan datanya... 🌸"):
+                meta, df_hasil = parse_bsi_pdf(pdf_bytes)
+        except Exception as e:
+            st.error(
+                "File PDF tidak bisa dibaca (kemungkinan file terpotong/corrupt saat diunduh, "
+                "terkunci password, atau bukan PDF Account Statement BSI yang valid). "
+                "Coba unduh ulang PDF rekening korannya lalu unggah kembali ya 💙"
             )
+            return
 
+        if df_hasil.empty:
+            st.warning("Tidak ada baris transaksi yang ditemukan di dalam PDF ini. Pastikan file yang diunggah adalah Account Statement BSI ya.")
+            return
+
+        cek = validasi_hasil(meta, df_hasil)
+        semua_ok = all(l for _, l, _ in cek)
+        if semua_ok:
+            st.balloons()
+            st.success(f"Berhasil! **{len(df_hasil)} transaksi** rekening **{meta.get('Account', '-')}** 100% cocok 💙")
+
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric("Opening Balance", f"IDR {meta.get('Opening Balance', '0')}")
+        k2.metric("Closing Balance", f"IDR {meta.get('Closing Balance', '0')}")
+        k3.metric("Total Debit", f"IDR {meta.get('Total Debit Amount', '0')}", f"{meta.get('Total Debit Record', '0')} trx")
+        k4.metric("Total Credit", f"IDR {meta.get('Total Credit Amount', '0')}", f"{meta.get('Total Credit Record', '0')} trx")
+
+        with st.expander("🔍 Detail Pemeriksaan Otomatis", expanded=not semua_ok):
+            for nama, lulus, rincian in cek:
+                st.write(f"{'✅' if lulus else '❌'} **{nama}**: {rincian}")
+
+        st.dataframe(df_hasil.drop(columns=["Halaman"]), use_container_width=True, height=220)
+
+        excel_bytes = generate_excel(meta, df_hasil, cek)
+        st.download_button(
+            label="📥 Unduh Hasil Excel (.xlsx)",
+            data=excel_bytes,
+            file_name=berkas.name.rsplit(".", 1)[0] + ".xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            use_container_width=True,
+        )
 # =====================================================================
 # KANVAS PADANG BUNGA & PEMUTAR YOUTUBE DIRECT EMBED (ID: f1lS_DwvuZw)
 # =====================================================================
