@@ -427,7 +427,7 @@ def ekstrak_kata_pdfium(halaman_pdfium):
             "text": "".join(kata_sekarang),
             "x0": x0_min,
             "x1": x1_max,
-            "top": tinggi_halaman - y1_max,
+            "top": tinggi_halaman - ((y0_min + y1_max) / 2),
         })
 
     return daftar_kata, teks_penuh
