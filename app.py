@@ -720,7 +720,7 @@ MEADOW_HTML = """
 
         <!-- Overlay Lirik Lagu -->
         <div id="lyrics-overlay"
-             class="fixed top-[42%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-[90%] max-w-2xl px-6 py-5 rounded-3xl bg-white/15 backdrop-blur-md border border-white/40 shadow-2xl text-center opacity-0 scale-95 pointer-events-none transition-all duration-700">
+             class="fixed top-[42%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-[90%] max-w-2xl px-6 py-9 rounded-3xl bg-white/15 backdrop-blur-md border border-white/40 shadow-2xl text-center opacity-0 scale-95 pointer-events-none transition-all duration-700">
             <div class="flex items-center justify-center gap-2 mb-2 mt-28">
                 <span class="inline-block w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
                 <span id="song-meta" class="text-[11px] uppercase tracking-[0.25em] font-medium text-slate-800/80">Jatuh Hati — Raisa</span>
