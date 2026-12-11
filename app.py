@@ -483,11 +483,11 @@ def parse_halaman(halaman_pdfium, nomor_halaman, posisi_terakhir):
 
         # Kelompokkan kata deskripsi ke baris visual (toleransi vertikal 2.5 pt) agar urutan atas-ke-bawah tidak tertukar
         baris_desc = []
-        for k in sorted(kata_desc[idx], key=lambda k: k["top"]):
-            if not baris_desc or abs(k["top"] - baris_desc[-1][0]["top"]) > 2.5:
-                baris_desc.append([k])
-            else:
-                baris_desc[-1].append(k)
+         for k in sorted(kata_desc[idx], key=lambda k: k["top"]):
+             if not baris_desc or abs(k["top"] - baris_desc[-1][0]["top"]) > 5.0:
+                 baris_desc.append([k])
+             else:
+                 baris_desc[-1].append(k)
 
         mata_uang, pot_desc = "", ([sisa] if sisa else [])
         for kelompok_baris in baris_desc:
