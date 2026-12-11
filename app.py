@@ -384,7 +384,7 @@ def parse_metadata(teks):
     return meta
 
 def ekstrak_kata_pdfium(halaman_pdfium):
-    """Mengekstrak daftar kata beserta koordinat (x0, x1, top) dengan sistem koordinat top-down."""
+    """Mengekstrak daftar kata beserta koordinat titik tengah vertikal (y_mid) top-down."""
     tinggi_halaman = halaman_pdfium.get_height()
     textpage = halaman_pdfium.get_textpage()
     jumlah_karakter = textpage.count_chars()
@@ -410,7 +410,6 @@ def ekstrak_kata_pdfium(halaman_pdfium):
                 x0_min, y0_min, x1_max, y1_max = float("inf"), float("inf"), float("-inf"), float("-inf")
         else:
             left, bottom, right, top = textpage.get_charbox(idx)
-            # Abaikan karakter kontrol tanpa lebar
             if right >= left and top >= bottom:
                 kata_sekarang.append(ch)
                 if left < x0_min:
@@ -481,13 +480,12 @@ def parse_halaman(halaman_pdfium, nomor_halaman, posisi_terakhir):
                         if mf:
                             ft, sisa = mf.group(1), mf.group(2).strip()
 
-        # Kelompokkan kata deskripsi ke baris visual (toleransi vertikal 2.5 pt) agar urutan atas-ke-bawah tidak tertukar
         baris_desc = []
-         for k in sorted(kata_desc[idx], key=lambda k: k["top"]):
-             if not baris_desc or abs(k["top"] - baris_desc[-1][0]["top"]) > 5.0:
-                 baris_desc.append([k])
-             else:
-                 baris_desc[-1].append(k)
+        for k in sorted(kata_desc[idx], key=lambda k: k["top"]):
+            if not baris_desc or abs(k["top"] - baris_desc[-1][0]["top"]) > 5.0:
+                baris_desc.append([k])
+            else:
+                baris_desc[-1].append(k)
 
         mata_uang, pot_desc = "", ([sisa] if sisa else [])
         for kelompok_baris in baris_desc:
@@ -530,7 +528,6 @@ def parse_halaman(halaman_pdfium, nomor_halaman, posisi_terakhir):
             "Halaman": nomor_halaman,
         })
     return hasil, posisi
-
 
 def parse_bsi_pdf(pdf_bytes):
     semua, pos = [], None
