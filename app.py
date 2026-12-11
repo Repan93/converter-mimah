@@ -404,7 +404,7 @@ def ekstrak_kata_pdfium(halaman_pdfium):
                     "text": "".join(kata_sekarang),
                     "x0": x0_min,
                     "x1": x1_max,
-                    "top": tinggi_halaman - y1_max,
+                    "top": tinggi_halaman - ((y0_min + y1_max) / 2),
                 })
                 kata_sekarang = []
                 x0_min, y0_min, x1_max, y1_max = float("inf"), float("inf"), float("-inf"), float("-inf")
