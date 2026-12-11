@@ -548,16 +548,16 @@ def dialog_konverter():
                 meta, df_hasil = parse_bsi_pdf(pdf_bytes)
         except Exception as e:
             try:
-            with st.spinner("Sebentar ya sayang, lagi merapikan datanya... 🌸"):
-                meta, df_hasil = parse_bsi_pdf(pdf_bytes)
-        except Exception as e:
-            st.error(
-                "File PDF tidak bisa dibaca (kemungkinan file terpotong/corrupt saat diunduh, "
-                "terkunci password, atau bukan PDF Account Statement BSI yang valid). "
-                "Coba unduh ulang PDF rekening korannya lalu unggah kembali ya 💙"
-            )
-            st.caption(f"Detail teknis ({len(pdf_bytes):,} bytes): `{type(e).__name__}: {e}`")
-            return
+                with st.spinner("Sebentar ya sayang, lagi merapikan datanya... 🌸"):
+                    meta, df_hasil = parse_bsi_pdf(pdf_bytes)
+            except Exception as e:
+                st.error(
+                    "File PDF tidak bisa dibaca (kemungkinan file terpotong/corrupt saat diunduh, "
+                    "terkunci password, atau bukan PDF Account Statement BSI yang valid). "
+                    "Coba unduh ulang PDF rekening korannya lalu unggah kembali ya 💙"
+                )
+                st.caption(f"Detail teknis ({len(pdf_bytes):,} bytes): `{type(e).__name__}: {e}`")
+                return
 
         if df_hasil.empty:
             st.warning("Tidak ada baris transaksi yang ditemukan di dalam PDF ini. Pastikan file yang diunggah adalah Account Statement BSI ya.")
