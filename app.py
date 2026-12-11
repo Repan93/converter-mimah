@@ -1,13 +1,33 @@
+import base64
 import datetime
 import io
+import os
 import re
 
-import pypdfium2 as pdfium
 import pandas as pd
 import pdfplumber
+import pypdfium2 as pdfium
 import streamlit as st
 import streamlit.components.v1 as components
 from openpyxl.styles import Alignment, Font, PatternFill
+
+# =====================================================================
+# MUAT FOTO BACKGROUND KE BASE64
+# =====================================================================
+def muat_foto_background(nama_file="bg_mimah.jpeg"):
+    """Mengubah file foto lokal menjadi Data URI Base64 agar menyatu di HTML."""
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    full_path = os.path.join(base_dir, nama_file)
+    if os.path.exists(full_path):
+        ext = nama_file.rsplit(".", 1)[-1].lower()
+        mime = "image/png" if ext == "png" else "image/jpeg"
+        with open(full_path, "rb") as f:
+            encoded = base64.b64encode(f.read()).decode("utf-8")
+        return f"data:{mime};base64,{encoded}"
+    return ""
+
+
+BG_FOTO_URI = muat_foto_background("bg_mimah.jpeg")
 
 # =====================================================================
 # KONFIGURASI HALAMAN STREAMLIT
@@ -131,21 +151,18 @@ st.markdown(
     /* =================================================================
        STYLING MODAL DIALOG KONVERTER BSI (BERSIH TANPA PINGGIRAN HITAM)
        ================================================================= */
-    /* Hilangkan backdrop gelap bawaan Streamlit agar langit tetap cerah */
     [data-testid="stDialog"] {
         background: rgba(15, 23, 42, 0.12) !important;
         backdrop-filter: blur(4px) !important;
         -webkit-backdrop-filter: blur(4px) !important;
     }
 
-    /* Reset semua wrapper pembungkus hitam di dalam dialog */
     [data-testid="stDialog"] > div,
     [data-testid="stDialog"] > div > div {
         background: transparent !important;
         box-shadow: none !important;
     }
 
-    /* Kotak dialog utama: putih mutiara cerah dengan efek kaca halus */
     [data-testid="stDialog"] [role="dialog"] {
         background: rgba(255, 255, 255, 0.90) !important;
         backdrop-filter: blur(24px) saturate(180%) !important;
@@ -158,12 +175,10 @@ st.markdown(
         overflow: hidden !important;
     }
 
-    /* Pastikan child container langsung di dalam [role="dialog"] tidak berwarna hitam */
     [data-testid="stDialog"] [role="dialog"] > div {
         background: transparent !important;
     }
 
-    /* Tombol Close (X) di pojok kanan atas */
     [data-testid="stDialog"] button[aria-label="Close"] {
         background: #f1f5f9 !important;
         border: 1px solid #cbd5e1 !important;
@@ -184,7 +199,6 @@ st.markdown(
         stroke: currentColor !important;
     }
 
-    /* Judul & teks dialog */
     [data-testid="stDialog"] h2 {
         font-family: 'Plus Jakarta Sans', sans-serif !important;
         font-size: 1.35rem !important;
@@ -200,7 +214,6 @@ st.markdown(
         color: #1e293b !important;
     }
 
-    /* Banner Ucapan Penyemangat Harian */
     .daily-banner {
         background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 100%) !important;
         border: 1px solid #bae6fd !important;
@@ -232,7 +245,6 @@ st.markdown(
         line-height: 1.42 !important;
     }
 
-    /* Area Dropzone Upload PDF */
     [data-testid="stFileUploaderDropzone"] {
         background: #f8fafc !important;
         border-radius: 18px !important;
@@ -254,23 +266,6 @@ st.markdown(
         padding: 0.42rem 1.15rem !important;
         font-weight: 600 !important;
         box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25) !important;
-    }
-    [data-testid="stFileUploaderDropzone"] button span,
-    [data-testid="stFileUploaderDropzone"] button p,
-    [data-testid="stFileUploaderDropzone"] button svg {
-        color: #ffffff !important;
-        fill: #ffffff !important;
-    }
-
-    /* Tombol Upload di dalam Dropzone */
-    [data-testid="stFileUploaderDropzone"] button {
-        background: linear-gradient(135deg, #2563eb 0%, #38bdf8 100%) !important;
-        color: #ffffff !important;
-        border: none !important;
-        border-radius: 999px !important;
-        padding: 0.42rem 1.15rem !important;
-        font-weight: 600 !important;
-        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25) !important;
         transition: transform 0.2s ease, box-shadow 0.2s ease !important;
     }
     [data-testid="stFileUploaderDropzone"] button:hover {
@@ -284,7 +279,6 @@ st.markdown(
         fill: #ffffff !important;
     }
 
-    /* Daftar file yang sudah dipilih (jika ada) */
     [data-testid="stFileUploaderFile"] {
         background: rgba(255, 255, 255, 0.85) !important;
         border-radius: 12px !important;
@@ -292,7 +286,6 @@ st.markdown(
         margin-top: 0.5rem !important;
     }
 
-    /* Metric Cards hasil konversi di dalam Dialog */
     [data-testid="stDialog"] [data-testid="stMetric"] {
         background: rgba(255, 255, 255, 0.85) !important;
         border: 1px solid rgba(226, 232, 240, 0.9) !important;
@@ -311,7 +304,6 @@ st.markdown(
         font-weight: 700 !important;
     }
 
-    /* Tombol Download Excel */
     div.stDownloadButton > button {
         border-radius: 999px !important;
         background: linear-gradient(135deg, #2563eb 0%, #38bdf8 100%) !important;
@@ -337,7 +329,6 @@ st.markdown(
 # =====================================================================
 # LOGIKA PARSER & VALIDASI BSI
 # =====================================================================
-
 POLA_TANGGAL = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 POLA_JAM_FT = re.compile(r"^(\d{2}:\d{2}:\d{2})(FT[0-9A-Z]{10}(?:\\[A-Z0-9]{3})?)(.*)$")
 POLA_JAM_SAJA = re.compile(r"^(\d{2}:\d{2}:\d{2})(.*)$")
@@ -430,7 +421,6 @@ def ekstrak_kata_pdfium(halaman_pdfium):
         })
 
     return daftar_kata, teks_penuh
-
 
 def parse_halaman(halaman_pdfium, nomor_halaman, posisi_terakhir):
     daftar_kata, _ = ekstrak_kata_pdfium(halaman_pdfium)
@@ -610,7 +600,7 @@ def dialog_konverter():
 
     if berkas is not None:
         with st.spinner("Sebentar ya sayang, lagi merapikan datanya... 🌸"):
-            meta, df_hasil = parse_bsi_pdf(berkas.read())
+            meta, df_hasil = parse_bsi_pdf(berkas.getvalue())
 
         if not df_hasil.empty:
             cek = validasi_hasil(meta, df_hasil)
@@ -641,7 +631,7 @@ def dialog_konverter():
             )
 
 # =====================================================================
-# KANVAS PADANG BUNGA & PEMUTAR YOUTUBE DIRECT EMBED (ID: f1lS_DwvuZw)
+# KANVAS PADANG BUNGA, BINGKAI FOTO & PEMUTAR YOUTUBE
 # =====================================================================
 MEADOW_HTML = """
 <!DOCTYPE html>
@@ -654,8 +644,10 @@ MEADOW_HTML = """
         body, html { margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden; user-select: none; font-family: 'Plus Jakarta Sans', sans-serif; }
         .sky-transition { transition: background 2s cubic-bezier(0.4, 0, 0.2, 1); }
         @keyframes floatSlow { 0%, 100% { transform: translateY(0px) translateX(0px); } 50% { transform: translateY(-10px) translateX(15px); } }
+        @keyframes floatPhoto { 0%, 100% { transform: translateY(0px) rotate(-1.5deg); } 50% { transform: translateY(-6px) rotate(-0.8deg); } }
         .cloud-drift { animation: floatSlow 14s ease-in-out infinite; }
         .cloud-drift-delayed { animation: floatSlow 18s ease-in-out 4s infinite; }
+        .photo-float { animation: floatPhoto 7s ease-in-out infinite; }
         .lyric-fade { transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
     </style>
 </head>
@@ -682,6 +674,28 @@ MEADOW_HTML = """
             <div class="cloud-drift absolute top-14 left-[8%] w-72 h-16 bg-white/65 rounded-full blur-xl"></div>
             <div class="cloud-drift-delayed absolute top-28 left-[48%] w-96 h-20 bg-white/50 rounded-full blur-2xl"></div>
             <div class="cloud-drift absolute top-12 right-[12%] w-64 h-14 bg-white/45 rounded-full blur-xl"></div>
+        </div>
+
+        <!-- Bingkai Foto Melayang Estetik di Atas Padang Bunga -->
+        <div id="photo-card-wrapper"
+             class="fixed top-[10%] left-1/2 -translate-x-1/2 z-10 pointer-events-none transition-all duration-1000">
+            <div id="photo-frame"
+                 class="photo-float p-2.5 pb-4 rounded-3xl bg-white/35 backdrop-blur-md border border-white/65 shadow-[0_20px_50px_rgba(15,23,42,0.16)] transition-all duration-1000">
+                <div class="w-[260px] h-[200px] md:w-[320px] md:h-[235px] rounded-2xl overflow-hidden relative">
+                    <img id="custom-photo-layer"
+                         src="__BG_FOTO__"
+                         class="w-full h-full object-cover object-top transition-all duration-1000"
+                         style="opacity: 1; filter: brightness(1.03) saturate(1.05);" />
+                    <div id="atmosphere-tint"
+                         class="absolute inset-0 transition-all duration-1000 pointer-events-none"
+                         style="background: linear-gradient(180deg, rgba(186,230,253,0.08) 0%, rgba(254,249,195,0.12) 100%);"></div>
+                </div>
+                <p id="photo-caption"
+                   class="text-center text-xs md:text-sm italic font-semibold text-slate-800 mt-2.5 tracking-wide transition-colors duration-1000"
+                   style="font-family:'Cormorant Garamond',serif;">
+                    “Always cheering for you, Mimah 💙”
+                </p>
+            </div>
         </div>
 
         <svg class="absolute bottom-0 w-full h-[50vh] pointer-events-none" viewBox="0 0 1440 360" preserveAspectRatio="none">
@@ -762,6 +776,7 @@ MEADOW_HTML = """
         const ytEmbed = document.getElementById('yt-embed');
         const btnSong = document.getElementById('btn-song');
         const lyricsOverlay = document.getElementById('lyrics-overlay');
+        const photoWrapper = document.getElementById('photo-card-wrapper');
         const songMeta = document.getElementById('song-meta');
         const lyricPrev = document.getElementById('lyric-prev');
         const lyricCurrent = document.getElementById('lyric-current');
@@ -812,6 +827,7 @@ MEADOW_HTML = """
                 btnSong.classList.remove('bg-white/65', 'text-slate-800');
                 lyricsOverlay.classList.remove('opacity-0', 'scale-95');
                 lyricsOverlay.classList.add('opacity-100', 'scale-100');
+                if (photoWrapper) photoWrapper.style.opacity = '0.15';
                 timerInterval = setInterval(updateLyricsTick, 250);
             } else {
                 sendYTCommand("pauseVideo");
@@ -821,6 +837,7 @@ MEADOW_HTML = """
                 btnSong.classList.add('bg-white/65', 'text-slate-800');
                 lyricsOverlay.classList.add('opacity-0', 'scale-95');
                 lyricsOverlay.classList.remove('opacity-100', 'scale-100');
+                if (photoWrapper) photoWrapper.style.opacity = '1';
                 clearInterval(timerInterval);
             }
         }
@@ -966,11 +983,27 @@ MEADOW_HTML = """
 
         function setMood(mood) {
             currentMood = mood;
-            const sky = document.getElementById('sky-container'), sun = document.getElementById('celestial-body'), starEl = document.getElementById('starCanvas');
+            const sky = document.getElementById('sky-container');
+            const frame = document.getElementById('photo-frame');
+            const photo = document.getElementById('custom-photo-layer');
+            const tint = document.getElementById('atmosphere-tint');
+            const caption = document.getElementById('photo-caption');
+            const sun = document.getElementById('celestial-body');
+            const starEl = document.getElementById('starCanvas');
+
             document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('bg-white/90', 'shadow-sm'));
             document.getElementById('btn-' + mood).classList.add('bg-white/90', 'shadow-sm');
+
             if (mood === 'morning') {
                 sky.style.background = 'linear-gradient(180deg, #7dd3fc 0%, #bae6fd 32%, #fef9c3 78%, #fde68a 100%)';
+                frame.style.background = 'rgba(255, 255, 255, 0.35)';
+                frame.style.borderColor = 'rgba(255, 255, 255, 0.65)';
+                frame.style.boxShadow = '0 20px 50px rgba(15, 23, 42, 0.16)';
+                photo.style.opacity = '1';
+                photo.style.filter = 'brightness(1.03) saturate(1.05)';
+                tint.style.background = 'linear-gradient(180deg, rgba(186,230,253,0.08) 0%, rgba(254,249,195,0.12) 100%)';
+                caption.style.color = '#1e293b';
+
                 sun.style.top = '3rem'; sun.style.right = '16%'; sun.style.boxShadow = '0 0 110px 45px rgba(253, 224, 71, 0.55)';
                 starEl.style.opacity = '0';
                 lyricCurrent.classList.replace('text-white', 'text-slate-900');
@@ -979,6 +1012,14 @@ MEADOW_HTML = """
                 songMeta.classList.replace('text-slate-200', 'text-slate-800/80');
             } else if (mood === 'sunset') {
                 sky.style.background = 'linear-gradient(180deg, #1e1b4b 0%, #831843 32%, #ea580c 68%, #fde047 100%)';
+                frame.style.background = 'rgba(255, 247, 237, 0.25)';
+                frame.style.borderColor = 'rgba(254, 215, 170, 0.55)';
+                frame.style.boxShadow = '0 20px 50px rgba(124, 45, 18, 0.32)';
+                photo.style.opacity = '1';
+                photo.style.filter = 'brightness(0.98) saturate(1.12) sepia(0.12)';
+                tint.style.background = 'linear-gradient(180deg, rgba(251,146,60,0.12) 0%, rgba(253,224,71,0.15) 100%)';
+                caption.style.color = '#fffbeb';
+
                 sun.style.top = '44%'; sun.style.right = '46%'; sun.style.boxShadow = '0 0 130px 60px rgba(251, 146, 60, 0.7)';
                 starEl.style.opacity = '0.25';
                 lyricCurrent.classList.replace('text-slate-900', 'text-white');
@@ -987,6 +1028,14 @@ MEADOW_HTML = """
                 songMeta.classList.replace('text-slate-800/80', 'text-slate-200');
             } else {
                 sky.style.background = 'linear-gradient(180deg, #020617 0%, #0f172a 48%, #1e1b4b 100%)';
+                frame.style.background = 'rgba(255, 255, 255, 0.14)';
+                frame.style.borderColor = 'rgba(226, 232, 240, 0.42)';
+                frame.style.boxShadow = '0 0 45px rgba(254, 249, 195, 0.16), 0 20px 50px rgba(0, 0, 0, 0.55)';
+                photo.style.opacity = '0.96';
+                photo.style.filter = 'brightness(0.92) contrast(1.04) saturate(0.95)';
+                tint.style.background = 'linear-gradient(180deg, rgba(30,58,138,0.14) 0%, rgba(15,23,42,0.18) 100%)';
+                caption.style.color = '#f8fafc';
+
                 sun.style.top = '4.5rem'; sun.style.right = '18%'; sun.style.boxShadow = '0 0 80px 25px rgba(248, 250, 252, 0.35)';
                 starEl.style.opacity = '1';
                 lyricCurrent.classList.replace('text-slate-900', 'text-white');
@@ -1003,7 +1052,7 @@ MEADOW_HTML = """
 </html>
 """
 
-components.html(MEADOW_HTML, height=850)
+components.html(MEADOW_HTML.replace("__BG_FOTO__", BG_FOTO_URI), height=850)
 
 # =====================================================================
 # TOMBOL NATIVE MEMBUKA POP-UP DIALOG KONVERTER BSI
