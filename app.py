@@ -337,9 +337,11 @@ st.markdown(
 # =====================================================================
 # LOGIKA PARSER & VALIDASI BSI
 # =====================================================================
+=
 POLA_TANGGAL = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 POLA_JAM_FT = re.compile(r"^(\d{2}:\d{2}:\d{2})(FT[0-9A-Z]{10}(?:\\[A-Z0-9]{3})?)(.*)$")
 POLA_JAM_SAJA = re.compile(r"^(\d{2}:\d{2}:\d{2})(.*)$")
+POLA_FT_SAJA = re.compile(r"^(FT[0-9A-Z]{10}(?:\\[A-Z0-9]{3})?)(.*)$")
 POLA_ANGKA = re.compile(r"^(\d[\d,]*\.\d{2})(DB|CR)?$")
 DAFTAR_MATA_UANG = ("IDR", "USD", "SGD", "EUR")
 POSISI_KOLOM_DEFAULT = {"deskripsi": 172.5, "mata_uang": 398.2}
@@ -464,19 +466,37 @@ def parse_halaman(halaman_pdfium, nomor_halaman, posisi_terakhir):
         jam, ft, sisa = "", "", ""
         for k in sorted(sebaris, key=lambda k: k["x0"]):
             if k["x0"] < batas_kiri:
-                m = POLA_JAM_FT.match(k["text"])
+                t_kiri = k["text"]
+                m = POLA_JAM_FT.match(t_kiri)
                 if m:
                     jam, ft, sisa = m.group(1), m.group(2), m.group(3).strip()
                 else:
-                    mc = POLA_JAM_SAJA.match(k["text"])
+                    mc = POLA_JAM_SAJA.match(t_kiri)
                     if mc:
-                        jam, ft = mc.group(1), mc.group(2).strip()
+                        jam = mc.group(1)
+                        if mc.group(2).strip():
+                            ft = mc.group(2).strip()
+                    else:
+                        mf = POLA_FT_SAJA.match(t_kiri)
+                        if mf:
+                            ft, sisa = mf.group(1), mf.group(2).strip()
+
+        # Kelompokkan kata deskripsi ke baris visual (toleransi vertikal 2.5 pt) agar urutan atas-ke-bawah tidak tertukar
+        baris_desc = []
+        for k in sorted(kata_desc[idx], key=lambda k: k["top"]):
+            if not baris_desc or abs(k["top"] - baris_desc[-1][0]["top"]) > 2.5:
+                baris_desc.append([k])
+            else:
+                baris_desc[-1].append(k)
+
         mata_uang, pot_desc = "", ([sisa] if sisa else [])
-        for k in sorted(kata_desc[idx], key=lambda k: (round(k["top"]), k["x0"])):
-            t = k["text"]
-            if len(t) > 3 and t[-3:] in DAFTAR_MATA_UANG and k["x1"] > posisi["mata_uang"] + 5:
-                mata_uang, t = t[-3:], t[:-3]
-            pot_desc.append(t)
+        for kelompok_baris in baris_desc:
+            for k in sorted(kelompok_baris, key=lambda k: k["x0"]):
+                t = k["text"]
+                if len(t) > 3 and t[-3:] in DAFTAR_MATA_UANG and k["x1"] > posisi["mata_uang"] + 5:
+                    mata_uang, t = t[-3:], t[:-3]
+                pot_desc.append(t)
+
         db, cr, angka = "", "", []
         for k in sorted(sebaris, key=lambda k: k["x0"]):
             t = k["text"]
