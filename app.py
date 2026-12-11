@@ -2,6 +2,7 @@ import datetime
 import io
 import re
 
+import pypdfium2 as pdfium
 import pandas as pd
 import pdfplumber
 import streamlit as st
@@ -12,7 +13,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 # KONFIGURASI HALAMAN STREAMLIT
 # =====================================================================
 st.set_page_config(
-    page_title="Spesial untuk Mimah 💙",
+    page_title="Spesial dari Repan untuk Mimah 💙",
     page_icon="🌸",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -99,7 +100,7 @@ st.markdown(
     div.stButton {
         position: fixed !important;
         bottom: 20px !important;
-        right: 154px !important;
+        right: 24px !important;
         z-index: 999 !important;
         width: auto !important;
         margin: 0 !important;
@@ -380,20 +381,79 @@ def parse_metadata(teks):
         meta[k] = m.group(1).strip() if m else ""
     return meta
 
-def parse_halaman(halaman, nomor_halaman, posisi_terakhir):
-    daftar_kata = halaman.extract_words(keep_blank_chars=False, use_text_flow=False)
-    if not daftar_kata: return [], posisi_terakhir
+def ekstrak_kata_pdfium(halaman_pdfium):
+    """Mengekstrak daftar kata beserta koordinat (x0, x1, top) dengan sistem koordinat top-down."""
+    tinggi_halaman = halaman_pdfium.get_height()
+    textpage = halaman_pdfium.get_textpage()
+    jumlah_karakter = textpage.count_chars()
+    if jumlah_karakter == 0:
+        return [], ""
+
+    teks_penuh = textpage.get_text_range(0, jumlah_karakter)
+    daftar_kata = []
+    kata_sekarang = []
+    x0_min, y0_min, x1_max, y1_max = float("inf"), float("inf"), float("-inf"), float("-inf")
+
+    for idx in range(jumlah_karakter):
+        ch = teks_penuh[idx]
+        if ch.isspace():
+            if kata_sekarang:
+                daftar_kata.append({
+                    "text": "".join(kata_sekarang),
+                    "x0": x0_min,
+                    "x1": x1_max,
+                    "top": tinggi_halaman - y1_max,
+                })
+                kata_sekarang = []
+                x0_min, y0_min, x1_max, y1_max = float("inf"), float("inf"), float("-inf"), float("-inf")
+        else:
+            left, bottom, right, top = textpage.get_charbox(idx)
+            # Abaikan karakter kontrol tanpa lebar
+            if right >= left and top >= bottom:
+                kata_sekarang.append(ch)
+                if left < x0_min:
+                    x0_min = left
+                if right > x1_max:
+                    x1_max = right
+                if bottom < y0_min:
+                    y0_min = bottom
+                if top > y1_max:
+                    y1_max = top
+
+    if kata_sekarang:
+        daftar_kata.append({
+            "text": "".join(kata_sekarang),
+            "x0": x0_min,
+            "x1": x1_max,
+            "top": tinggi_halaman - y1_max,
+        })
+
+    return daftar_kata, teks_penuh
+
+
+def parse_halaman(halaman_pdfium, nomor_halaman, posisi_terakhir):
+    daftar_kata, _ = ekstrak_kata_pdfium(halaman_pdfium)
+    if not daftar_kata:
+        return [], posisi_terakhir
+
     posisi = cari_posisi_kolom(daftar_kata)
-    if posisi == POSISI_KOLOM_DEFAULT and posisi_terakhir: posisi = posisi_terakhir
+    if posisi == POSISI_KOLOM_DEFAULT and posisi_terakhir:
+        posisi = posisi_terakhir
     batas_kiri, batas_kanan = posisi["deskripsi"] - 8, posisi["mata_uang"] + 20
-    jangkar_list = sorted([k for k in daftar_kata if POLA_TANGGAL.match(k["text"]) and k["x0"] < batas_kiri], key=lambda k: k["top"])
-    if not jangkar_list: return [], posisi
+    jangkar_list = sorted(
+        [k for k in daftar_kata if POLA_TANGGAL.match(k["text"]) and k["x0"] < batas_kiri],
+        key=lambda k: k["top"],
+    )
+    if not jangkar_list:
+        return [], posisi
 
     kata_desc = {i: [] for i in range(len(jangkar_list))}
     for kata in daftar_kata:
         xa = kata["x0"]
-        if xa < batas_kiri or xa >= batas_kanan: continue
-        if kata["text"] in DAFTAR_MATA_UANG and xa >= posisi["mata_uang"] - 8: continue
+        if xa < batas_kiri or xa >= batas_kanan:
+            continue
+        if kata["text"] in DAFTAR_MATA_UANG and xa >= posisi["mata_uang"] - 8:
+            continue
         idx = min(range(len(jangkar_list)), key=lambda i: abs(jangkar_list[i]["top"] - kata["top"]))
         if abs(jangkar_list[idx]["top"] - kata["top"]) <= JARAK_MAKSIMAL_DESKRIPSI:
             kata_desc[idx].append(kata)
@@ -405,10 +465,12 @@ def parse_halaman(halaman, nomor_halaman, posisi_terakhir):
         for k in sorted(sebaris, key=lambda k: k["x0"]):
             if k["x0"] < batas_kiri:
                 m = POLA_JAM_FT.match(k["text"])
-                if m: jam, ft, sisa = m.group(1), m.group(2), m.group(3).strip()
+                if m:
+                    jam, ft, sisa = m.group(1), m.group(2), m.group(3).strip()
                 else:
                     mc = POLA_JAM_SAJA.match(k["text"])
-                    if mc: jam, ft = mc.group(1), mc.group(2).strip()
+                    if mc:
+                        jam, ft = mc.group(1), mc.group(2).strip()
         mata_uang, pot_desc = "", ([sisa] if sisa else [])
         for k in sorted(kata_desc[idx], key=lambda k: (round(k["top"]), k["x0"])):
             t = k["text"]
@@ -418,16 +480,23 @@ def parse_halaman(halaman, nomor_halaman, posisi_terakhir):
         db, cr, angka = "", "", []
         for k in sorted(sebaris, key=lambda k: k["x0"]):
             t = k["text"]
-            if t in DAFTAR_MATA_UANG and posisi["mata_uang"] - 8 <= k["x0"] < batas_kanan: mata_uang = t; continue
-            if k["x0"] < batas_kanan: continue
-            if t == "DB": db = "DB"
-            elif t == "CR": cr = "CR"
+            if t in DAFTAR_MATA_UANG and posisi["mata_uang"] - 8 <= k["x0"] < batas_kanan:
+                mata_uang = t
+                continue
+            if k["x0"] < batas_kanan:
+                continue
+            if t == "DB":
+                db = "DB"
+            elif t == "CR":
+                cr = "CR"
             else:
                 ma = POLA_ANGKA.match(t)
                 if ma:
                     angka.append((k["x0"], ma.group(1)))
-                    if ma.group(2) == "DB": db = "DB"
-                    elif ma.group(2) == "CR": cr = "CR"
+                    if ma.group(2) == "DB":
+                        db = "DB"
+                    elif ma.group(2) == "CR":
+                        cr = "CR"
         angka.sort(key=lambda x: x[0])
         hasil.append({
             "Date": f"{jangkar['text']} {jam}".strip(),
@@ -435,43 +504,28 @@ def parse_halaman(halaman, nomor_halaman, posisi_terakhir):
             "Description": " ".join(pot_desc).strip(),
             "Currency": mata_uang,
             "Amount": ubah_ke_angka(angka[0][1] if len(angka) >= 2 else ""),
-            "DB": db, "CR": cr,
+            "DB": db,
+            "CR": cr,
             "Balance": ubah_ke_angka(angka[-1][1] if angka else ""),
             "Halaman": nomor_halaman,
         })
     return hasil, posisi
 
-from pypdf import PdfReader, PdfWriter
-
-
-def perbaiki_struktur_pdf(pdf_bytes):
-    """Menormalisasi struktur xref/EOF PDF hasil export bank agar terbaca oleh pdfplumber."""
-    reader = PdfReader(io.BytesIO(pdf_bytes), strict=False)
-    writer = PdfWriter()
-    for page in reader.pages:
-        writer.add_page(page)
-    buffer_bersih = io.BytesIO()
-    writer.write(buffer_bersih)
-    return buffer_bersih.getvalue()
-
 
 def parse_bsi_pdf(pdf_bytes):
     semua, pos = [], None
+    dokumen = pdfium.PdfDocument(pdf_bytes)
     try:
-        pdf_stream = io.BytesIO(pdf_bytes)
-        pdf = pdfplumber.open(pdf_stream)
-    except Exception:
-        # Coba perbaiki struktur xref/EOF terlebih dahulu menggunakan pypdf
-        pdf_bytes_bersih = perbaiki_struktur_pdf(pdf_bytes)
-        pdf = pdfplumber.open(io.BytesIO(pdf_bytes_bersih))
-
-    with pdf:
-        meta = parse_metadata(pdf.pages[0].extract_text() or "")
-        for no, hal in enumerate(pdf.pages, start=1):
-            b, pos = parse_halaman(hal, no, pos)
+        if len(dokumen) == 0:
+            return {}, pd.DataFrame()
+        _, teks_hal_1 = ekstrak_kata_pdfium(dokumen[0])
+        meta = parse_metadata(teks_hal_1 or "")
+        for no in range(len(dokumen)):
+            b, pos = parse_halaman(dokumen[no], no + 1, pos)
             semua.extend(b)
+    finally:
+        dokumen.close()
     return meta, pd.DataFrame(semua)
-    
 
 def validasi_hasil(meta, df):
     cek = []
@@ -528,67 +582,47 @@ def dialog_konverter():
     st.markdown(
         f"""
         <div class="daily-banner">
-            <div class="daily-badge">Spesial untuk Mimah • {hari_ini.strftime('%d %B %Y')}</div>
+            <div class="daily-badge">{hari_ini.strftime('%d %B %Y')}</div>
             <p class="daily-quote">“{pesan_hari_ini}”</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    berkas = st.file_uploader("🌸  Unggah PDF Laporan keuangannya di sini", type=["pdf"])
+    berkas = st.file_uploader("🌸 Unggah PDF Laporan keuangannya di sini", type=["pdf"])
 
     if berkas is not None:
-        pdf_bytes = berkas.getvalue()
-        if not pdf_bytes:
-            st.error("File PDF terbaca kosong (0 byte). Coba unggah ulang file-nya ya sayang.")
-            return
+        with st.spinner("Sebentar ya sayang, lagi merapikan datanya... 🌸"):
+            meta, df_hasil = parse_bsi_pdf(berkas.read())
 
-        try:
-            with st.spinner("Sebentar ya sayang, lagi merapikan datanya... 🌸"):
-                meta, df_hasil = parse_bsi_pdf(pdf_bytes)
-        except Exception as e:
-            try:
-                with st.spinner("Sebentar ya sayang, lagi merapikan datanya... 🌸"):
-                    meta, df_hasil = parse_bsi_pdf(pdf_bytes)
-            except Exception as e:
-                st.error(
-                    "File PDF tidak bisa dibaca (kemungkinan file terpotong/corrupt saat diunduh, "
-                    "terkunci password, atau bukan PDF Account Statement BSI yang valid). "
-                    "Coba unduh ulang PDF rekening korannya lalu unggah kembali ya 💙"
-                )
-                st.caption(f"Detail teknis ({len(pdf_bytes):,} bytes): `{type(e).__name__}: {e}`")
-                return
+        if not df_hasil.empty:
+            cek = validasi_hasil(meta, df_hasil)
+            semua_ok = all(l for _, l, _ in cek)
+            if semua_ok:
+                st.balloons()
+                st.success(f"Berhasil! **{len(df_hasil)} transaksi** rekening **{meta.get('Account', '-')}** 100% cocok 💙")
 
-        if df_hasil.empty:
-            st.warning("Tidak ada baris transaksi yang ditemukan di dalam PDF ini. Pastikan file yang diunggah adalah Account Statement BSI ya.")
-            return
+            k1, k2, k3, k4 = st.columns(4)
+            k1.metric("Opening Balance", f"IDR {meta.get('Opening Balance', '0')}")
+            k2.metric("Closing Balance", f"IDR {meta.get('Closing Balance', '0')}")
+            k3.metric("Total Debit", f"IDR {meta.get('Total Debit Amount', '0')}", f"{meta.get('Total Debit Record', '0')} trx")
+            k4.metric("Total Credit", f"IDR {meta.get('Total Credit Amount', '0')}", f"{meta.get('Total Credit Record', '0')} trx")
 
-        cek = validasi_hasil(meta, df_hasil)
-        semua_ok = all(l for _, l, _ in cek)
-        if semua_ok:
-            st.balloons()
-            st.success(f"Berhasil! **{len(df_hasil)} transaksi** rekening **{meta.get('Account', '-')}** 100% cocok 💙")
+            with st.expander("🔍 Detail Pemeriksaan Otomatis", expanded=not semua_ok):
+                for nama, lulus, rincian in cek:
+                    st.write(f"{'✅' if lulus else '❌'} **{nama}**: {rincian}")
 
-        k1, k2, k3, k4 = st.columns(4)
-        k1.metric("Opening Balance", f"IDR {meta.get('Opening Balance', '0')}")
-        k2.metric("Closing Balance", f"IDR {meta.get('Closing Balance', '0')}")
-        k3.metric("Total Debit", f"IDR {meta.get('Total Debit Amount', '0')}", f"{meta.get('Total Debit Record', '0')} trx")
-        k4.metric("Total Credit", f"IDR {meta.get('Total Credit Amount', '0')}", f"{meta.get('Total Credit Record', '0')} trx")
+            st.dataframe(df_hasil.drop(columns=["Halaman"]), use_container_width=True, height=220)
 
-        with st.expander("🔍 Detail Pemeriksaan Otomatis", expanded=not semua_ok):
-            for nama, lulus, rincian in cek:
-                st.write(f"{'✅' if lulus else '❌'} **{nama}**: {rincian}")
+            excel_bytes = generate_excel(meta, df_hasil, cek)
+            st.download_button(
+                label="📥 Unduh Hasil Excel (.xlsx)",
+                data=excel_bytes,
+                file_name=berkas.name.rsplit(".", 1)[0] + ".xlsx",
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                use_container_width=True,
+            )
 
-        st.dataframe(df_hasil.drop(columns=["Halaman"]), use_container_width=True, height=220)
-
-        excel_bytes = generate_excel(meta, df_hasil, cek)
-        st.download_button(
-            label="📥 Unduh Hasil Excel (.xlsx)",
-            data=excel_bytes,
-            file_name=berkas.name.rsplit(".", 1)[0] + ".xlsx",
-            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            use_container_width=True,
-        )
 # =====================================================================
 # KANVAS PADANG BUNGA & PEMUTAR YOUTUBE DIRECT EMBED (ID: f1lS_DwvuZw)
 # =====================================================================
@@ -957,5 +991,5 @@ components.html(MEADOW_HTML, height=850)
 # =====================================================================
 # TOMBOL NATIVE MEMBUKA POP-UP DIALOG KONVERTER BSI
 # =====================================================================
-if st.button("📄 Convert"):
+if st.button("📄 Convert BSI"):
     dialog_konverter()
