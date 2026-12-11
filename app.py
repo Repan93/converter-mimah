@@ -441,14 +441,37 @@ def parse_halaman(halaman, nomor_halaman, posisi_terakhir):
         })
     return hasil, posisi
 
+from pypdf import PdfReader, PdfWriter
+
+
+def perbaiki_struktur_pdf(pdf_bytes):
+    """Menormalisasi struktur xref/EOF PDF hasil export bank agar terbaca oleh pdfplumber."""
+    reader = PdfReader(io.BytesIO(pdf_bytes), strict=False)
+    writer = PdfWriter()
+    for page in reader.pages:
+        writer.add_page(page)
+    buffer_bersih = io.BytesIO()
+    writer.write(buffer_bersih)
+    return buffer_bersih.getvalue()
+
+
 def parse_bsi_pdf(pdf_bytes):
     semua, pos = [], None
-    with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
+    try:
+        pdf_stream = io.BytesIO(pdf_bytes)
+        pdf = pdfplumber.open(pdf_stream)
+    except Exception:
+        # Coba perbaiki struktur xref/EOF terlebih dahulu menggunakan pypdf
+        pdf_bytes_bersih = perbaiki_struktur_pdf(pdf_bytes)
+        pdf = pdfplumber.open(io.BytesIO(pdf_bytes_bersih))
+
+    with pdf:
         meta = parse_metadata(pdf.pages[0].extract_text() or "")
         for no, hal in enumerate(pdf.pages, start=1):
             b, pos = parse_halaman(hal, no, pos)
             semua.extend(b)
     return meta, pd.DataFrame(semua)
+    
 
 def validasi_hasil(meta, df):
     cek = []
@@ -524,11 +547,16 @@ def dialog_konverter():
             with st.spinner("Sebentar ya sayang, lagi merapikan datanya... 🌸"):
                 meta, df_hasil = parse_bsi_pdf(pdf_bytes)
         except Exception as e:
+            try:
+            with st.spinner("Sebentar ya sayang, lagi merapikan datanya... 🌸"):
+                meta, df_hasil = parse_bsi_pdf(pdf_bytes)
+        except Exception as e:
             st.error(
                 "File PDF tidak bisa dibaca (kemungkinan file terpotong/corrupt saat diunduh, "
                 "terkunci password, atau bukan PDF Account Statement BSI yang valid). "
                 "Coba unduh ulang PDF rekening korannya lalu unggah kembali ya 💙"
             )
+            st.caption(f"Detail teknis ({len(pdf_bytes):,} bytes): `{type(e).__name__}: {e}`")
             return
 
         if df_hasil.empty:
