@@ -145,7 +145,7 @@ st.markdown(
     }
     div.stButton > button:hover {
         transform: translateY(-2px) !important;
-        background: rgba(255, 255, 255, 0.98) !important;
+        background: rgba(255, 255, 255, 0.58) !important;
     }
 
     /* =================================================================
@@ -164,7 +164,7 @@ st.markdown(
     }
 
     [data-testid="stDialog"] [role="dialog"] {
-        background: rgba(255, 255, 255, 0.90) !important;
+        background: rgba(255, 255, 255, 0.40) !important;
         backdrop-filter: blur(24px) saturate(180%) !important;
         -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
         border: 1.5px solid #ffffff !important;
@@ -214,35 +214,60 @@ st.markdown(
         color: #1e293b !important;
     }
 
+    /* Banner Ucapan Penyemangat Harian — Warm & Romantic */
     .daily-banner {
-        background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 100%) !important;
-        border: 1px solid #bae6fd !important;
-        border-radius: 20px !important;
-        padding: 1rem 1.4rem !important;
+        position: relative !important;
+        background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 50%, #fdf2f8 100%) !important;
+        border: 1px solid #fecdd3 !important;
+        border-radius: 22px !important;
+        padding: 1.35rem 1.8rem 1.25rem !important;
         text-align: center !important;
-        margin-bottom: 1rem !important;
+        margin-bottom: 1.15rem !important;
+        box-shadow: 0 10px 28px rgba(225, 29, 72, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+        overflow: hidden !important;
     }
+
+    /* Hiasan tanda kutip lembut di sudut kiri atas */
+    .daily-banner::before {
+        content: "“" !important;
+        position: absolute !important;
+        top: -12px !important;
+        left: 16px !important;
+        font-family: Georgia, serif !important;
+        font-size: 4.5rem !important;
+        line-height: 1 !important;
+        color: rgba(244, 63, 94, 0.14) !important;
+        pointer-events: none !important;
+    }
+
     .daily-badge {
         display: inline-block !important;
-        padding: 0.24rem 0.95rem !important;
+        padding: 0.28rem 1rem !important;
         border-radius: 999px !important;
-        background: #ffffff !important;
-        border: 1px solid #e0f2fe !important;
-        font-size: 0.68rem !important;
+        background: rgba(255, 255, 255, 0.88) !important;
+        border: 1px solid #fecdd3 !important;
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
+        font-size: 0.7rem !important;
         font-weight: 700 !important;
-        letter-spacing: 0.16em !important;
+        letter-spacing: 0.12em !important;
         text-transform: uppercase !important;
-        color: #0284c7 !important;
-        margin-bottom: 0.35rem !important;
+        color: #be123c !important;
+        margin-bottom: 0.65rem !important;
+        box-shadow: 0 2px 8px rgba(225, 29, 72, 0.08) !important;
     }
+
     .daily-quote {
-        font-family: 'Cormorant Garamond', serif !important;
-        font-style: italic !important;
-        font-size: 1.22rem !important;
-        font-weight: 600 !important;
-        color: #0f172a !important;
-        margin: 0 !important;
-        line-height: 1.42 !important;
+        position: relative !important;
+        z-index: 1 !important;
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
+        font-style: normal !important;
+        font-size: 0.98rem !important;
+        font-weight: 500 !important;
+        color: #4c0519 !important;
+        margin: 0 auto !important;
+        max-width: 92% !important;
+        line-height: 1.6 !important;
+        letter-spacing: -0.01em !important;
     }
 
     [data-testid="stFileUploaderDropzone"] {
