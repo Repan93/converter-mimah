@@ -759,19 +759,19 @@ MEADOW_HTML = """
 
         <!-- Watermark Halus di Pojok Kiri Bawah -->
         <div class="fixed bottom-5 left-6 z-30 pointer-events-none hidden md:block">
-            <span class="px-3.5 py-1.5 rounded-sm bg-white/10 backdrop-blur-md border border-white/30 text-xs font-bold text-slate-300 shadow-sm"
+            <span class="px-3.5 py-1.5 rounded-md bg-white/10 backdrop-blur-md border border-white/30 text-xs font-bold text-slate-300 shadow-sm"
                   style="font-family:'Cormorant Garamond',serif;">
                  Dibuat dengan sepenuh hati💙
             </span>
         </div>
 
         <!-- Panel Kontrol Minimalis di Bawah -->
-        <div class="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 flex flex-wrap justify-center items-center gap-1.5 px-3 py-2 rounded-full bg-white/35 backdrop-blur-md border border-white/55 shadow-xl">
-            <button onclick="setMood('morning')" id="btn-morning" class="mood-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition-all bg-white/90 text-slate-800 shadow-sm">☀️ Pagi</button>
-            <button onclick="setMood('sunset')" id="btn-sunset" class="mood-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition-all text-slate-800 hover:bg-white/40">🌅 Senja</button>
-            <button onclick="setMood('night')" id="btn-night" class="mood-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition-all text-slate-800 hover:bg-white/40">🌙 Malam</button>
+        <div class="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 flex flex-wrap justify-center items-center gap-1.5 px-3 py-2 rounded-md bg-white/15 backdrop-blur-md border border-white/30 shadow-xl">
+            <button onclick="setMood('morning')" id="btn-morning" class="mood-btn px-3.5 py-1.5 rounded-md text-xs font-medium transition-all bg-white/90 text-slate-800 shadow-sm">☀️ Pagi</button>
+            <button onclick="setMood('sunset')" id="btn-sunset" class="mood-btn px-3.5 py-1.5 rounded-md text-xs font-medium transition-all text-slate-800 hover:bg-white/40">🌅 Senja</button>
+            <button onclick="setMood('night')" id="btn-night" class="mood-btn px-3.5 py-1.5 rounded-md text-xs font-medium transition-all text-slate-800 hover:bg-white/40">🌙 Malam</button>
             <div class="w-px h-4 bg-slate-500/30 mx-1"></div>
-            <button onclick="toggleSong()" id="btn-song" class="px-4 py-1.5 rounded-full text-xs font-medium text-slate-800 bg-white/65 hover:bg-white/95 transition-all active:scale-95 shadow-sm">🎵 Jatuh Hati</button>
+            <button onclick="toggleSong()" id="btn-song" class="px-4 py-1.5 rounded-md text-xs font-medium text-slate-800 bg-white/65 hover:bg-white/95 transition-all active:scale-95 shadow-sm">🎵 Jatuh Hati</button>
         </div>
     </div>
 
@@ -1081,5 +1081,5 @@ components.html(MEADOW_HTML.replace("__BG_FOTO__", BG_FOTO_URI), height=850)
 # =====================================================================
 # TOMBOL NATIVE MEMBUKA POP-UP DIALOG KONVERTER BSI
 # =====================================================================
-if st.button("📄 Convert BSI"):
+if st.button("📄 Convert"):
     dialog_konverter()
