@@ -773,7 +773,11 @@ MEADOW_HTML = """
 </head>
 <body>
     <!-- Pemutar Audio Lokal HTML5 (Presisi & Anti-Blokir) -->
-    <audio id="bg-audio" src="https://raw.githubusercontent.com/Repan93/converter-mimah/refs/heads/main/jatuh_hati.mp3" loop preload="auto" crossorigin="anonymous"></audio>
+   <audio id="bg-audio"
+       src="https://cdn.jsdelivr.net/gh/Repan93/converter-mimah@main/jatuh_hati.mp3"
+       loop
+       preload="auto"
+       crossorigin="anonymous"></audio>
 
     <div id="sky-container" class="relative w-screen h-screen overflow-hidden sky-transition"
          style="background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 32%, #fef9c3 78%, #fde68a 100%);">
@@ -1135,7 +1139,7 @@ MEADOW_HTML = """
                 lyricsOverlay.style.borderColor = 'rgba(254,205,211,0.45)';
                 lyricCurrent.style.color = '#fff1f2';
                 lyricPrev.style.color = 'rgba(255,228,230,0.55)';
-                lyricNext.style.color = 'rgba(255,228,230,0.62)';
+                lyricNext.style.color = 'rgba(255,228,230,0.62)';audio
                 songMeta.style.color = '#9f1239';
 
                 sun.style.top = '44%'; sun.style.right = '46%'; sun.style.boxShadow = '0 0 130px 60px rgba(251, 146, 60, 0.7)';
