@@ -181,32 +181,33 @@ st.markdown(
     div.stButton {
         position: fixed !important;
         bottom: 20px !important;
-        right: 184px !important;
+        right: 24px !important;
         z-index: 999 !important;
         width: auto !important;
         margin: 0 !important;
     }
     div.stButton > button {
-        border-radius: 10px !important;
-        background: rgba(255, 255, 255, 0.15) !important;
-        backdrop-filter: blur(12px) !important;
-        -webkit-backdrop-filter: blur(12px) !important;
-        border: 1px solid rgba(255, 255, 255, 0.35) !important;
-        color: #0f172a !important;
+        border-radius: 999px !important;
+        background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%) !important;
+        backdrop-filter: blur(16px) !important;
+        -webkit-backdrop-filter: blur(16px) !important;
+        border: 1px solid #fecdd3 !important;
+        color: #881337 !important;
         font-size: 0.78rem !important;
-        font-weight: 900 !important;
-        padding: 0.48rem 1.25rem !important;
-        box-shadow: 0 8px 25px rgba(15, 23, 42, 0.18) !important;
+        font-weight: 700 !important;
+        padding: 0.5rem 1.3rem !important;
+        box-shadow: 0 10px 26px rgba(225, 29, 72, 0.14) !important;
         transition: all 0.25s ease !important;
     }
     div.stButton > button p {
-        color: #0f172a !important;
+        color: #881337 !important;
         font-size: 0.78rem !important;
         margin: 0 !important;
     }
     div.stButton > button:hover {
         transform: translateY(-2px) !important;
-        background: rgba(255, 255, 255, 0.58) !important;
+        background: linear-gradient(135deg, #ffe4e6 0%, #fecdd3 100%) !important;
+        box-shadow: 0 12px 28px rgba(225, 29, 72, 0.22) !important;
     }
 
     /* =================================================================
@@ -872,20 +873,35 @@ MEADOW_HTML = """
         </div>
 
         <!-- Watermark Halus di Pojok Kiri Bawah -->
+        <!-- Watermark Halus — Romantic Blush Glass -->
         <div class="fixed bottom-5 left-6 z-30 pointer-events-none hidden md:block">
-            <span class="px-3.5 py-1.5 rounded-md bg-white/10 backdrop-blur-md border border-white/30 text-xs font-bold text-slate-300 shadow-sm"
-                  style="font-family:'Cormorant Garamond',serif;">
-                 Dibuat dengan sepenuh hati💙
+            <span id="watermark-badge"
+                  class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-rose-50/80 via-white/75 to-pink-50/80 backdrop-blur-md border border-rose-200/80 text-xs font-semibold text-rose-900 shadow-[0_8px_24px_rgba(225,29,72,0.12)] transition-all duration-700"
+                  style="font-family:'Plus Jakarta Sans',sans-serif;">
+                💌 Dibuat dengan sepenuh hati 💙
             </span>
         </div>
 
-        <!-- Panel Kontrol Minimalis di Bawah -->
-        <div class="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 flex flex-wrap justify-center items-center gap-1.5 px-3 py-2 rounded-md bg-white/15 backdrop-blur-md border border-white/30 shadow-xl">
-            <button onclick="setMood('morning')" id="btn-morning" class="mood-btn px-3.5 py-1.5 rounded-md text-xs font-medium transition-all bg-white/90 text-slate-800 shadow-sm">☀️ Pagi</button>
-            <button onclick="setMood('sunset')" id="btn-sunset" class="mood-btn px-3.5 py-1.5 rounded-md text-xs font-medium transition-all text-slate-800 hover:bg-white/40">🌅 Senja</button>
-            <button onclick="setMood('night')" id="btn-night" class="mood-btn px-3.5 py-1.5 rounded-md text-xs font-medium transition-all text-slate-800 hover:bg-white/40">🌙 Malam</button>
-            <div class="w-px h-4 bg-slate-500/30 mx-1"></div>
-            <button onclick="toggleSong()" id="btn-song" class="px-4 py-1.5 rounded-md text-xs font-medium text-slate-800 bg-white/65 hover:bg-white/95 transition-all active:scale-95 shadow-sm">🎵 Jatuh Hati</button>
+        <!-- Panel Kontrol Minimalis — Romantic Blush Glass -->
+        <div id="control-dock"
+             class="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 flex flex-wrap justify-center items-center gap-1.5 px-3 py-2 rounded-full bg-gradient-to-r from-rose-50/80 via-white/75 to-pink-50/80 backdrop-blur-xl border border-white/90 shadow-[0_12px_32px_rgba(225,29,72,0.14),inset_0_1px_0_rgba(255,255,255,0.9)] transition-all duration-700">
+            <button onclick="setMood('morning')" id="btn-morning"
+                    class="mood-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 bg-white text-rose-900 shadow-sm">
+                ☀️ Pagi
+            </button>
+            <button onclick="setMood('sunset')" id="btn-sunset"
+                    class="mood-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 text-rose-900/75 hover:bg-rose-100/70 hover:text-rose-950">
+                🌅 Senja
+            </button>
+            <button onclick="setMood('night')" id="btn-night"
+                    class="mood-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 text-rose-900/75 hover:bg-rose-100/70 hover:text-rose-950">
+                🌙 Malam
+            </button>
+            <div class="w-px h-4 bg-rose-300/60 mx-1"></div>
+            <button onclick="toggleSong()" id="btn-song"
+                    class="px-4 py-1.5 rounded-full text-xs font-semibold text-white bg-gradient-to-r from-rose-400 to-pink-500 hover:from-rose-500 hover:to-pink-600 transition-all duration-300 active:scale-95 shadow-[0_6px_16px_rgba(244,63,94,0.3)]">
+                🎵 Jatuh Hati
+            </button>
         </div>
     </div>
 
@@ -933,11 +949,6 @@ MEADOW_HTML = """
                 bgAudio.play().then(() => {
                     isPlaying = true;
                     btnSong.innerHTML = '⏸️ Jeda';
-                    btnSong.classList.add('bg-rose-500', 'text-white');
-                    btnSong.classList.remove('bg-white/65', 'text-slate-800');
-                    lyricsOverlay.classList.remove('opacity-0', 'scale-95');
-                    lyricsOverlay.classList.add('opacity-100', 'scale-100');
-                    if (photoWrapper) photoWrapper.style.opacity = '0.15';
                 }).catch((err) => {
                     console.error("Audio error:", err);
                     alert("Error audio: " + err.name + " - " + err.message);
@@ -946,11 +957,6 @@ MEADOW_HTML = """
                 bgAudio.pause();
                 isPlaying = false;
                 btnSong.innerHTML = '🎵 Jatuh Hati';
-                btnSong.classList.remove('bg-rose-500', 'text-white');
-                btnSong.classList.add('bg-white/65', 'text-slate-800');
-                lyricsOverlay.classList.add('opacity-0', 'scale-95');
-                lyricsOverlay.classList.remove('opacity-100', 'scale-100');
-                if (photoWrapper) photoWrapper.style.opacity = '1';
             }
         }
 
