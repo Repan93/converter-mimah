@@ -620,10 +620,10 @@ def dialog_konverter():
         unsafe_allow_html=True,
     )
 
-    berkas = st.file_uploader("🌸 Unggah PDF Laporan keuangannya di sini", type=["pdf"])
+    berkas = st.file_uploader("🌸 Unggah PDF Laporan keuangannya di sini cantiikk", type=["pdf"])
 
     if berkas is not None:
-        with st.spinner("Sebentar ya sayang, lagi merapikan datanya... 🌸"):
+        with st.spinner("Sebentar yaa sayangkuu, lagi merapikan datanya... 🌸"):
             meta, df_hasil = parse_bsi_pdf(berkas.getvalue())
 
         if not df_hasil.empty:
@@ -759,9 +759,9 @@ MEADOW_HTML = """
 
         <!-- Watermark Halus di Pojok Kiri Bawah -->
         <div class="fixed bottom-5 left-6 z-30 pointer-events-none hidden md:block">
-            <span class="px-3.5 py-1.5 rounded-full bg-white/35 backdrop-blur-md border border-white/50 text-xs italic font-medium text-slate-800 shadow-sm"
+            <span class="px-3.5 py-1.5 rounded-sm bg-white/35 backdrop-blur-md border border-white/50 text-xs font-bold text-slate-800 shadow-sm"
                   style="font-family:'Cormorant Garamond',serif;">
-                💙 dibuat dengan sepenuh hati untuk mimah tersayang
+                 Dibuat dengan sepenuh hati💙
             </span>
         </div>
 
