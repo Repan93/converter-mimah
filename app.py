@@ -712,6 +712,9 @@ def dialog_konverter():
         <div class="daily-banner">
             <div class="daily-badge">{hari_ini.strftime('%d %B %Y')}</div>
             <p class="daily-quote">“{pesan_hari_ini}”</p>
+            <p style="margin-top:0.65rem; font-size:0.75rem; font-style:italic; color:#be123c; opacity:0.85;">
+                i love you more than words can say
+            </p>
         </div>
         """,
         unsafe_allow_html=True,
