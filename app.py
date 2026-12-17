@@ -759,7 +759,7 @@ MEADOW_HTML = """
 
         <!-- Watermark Halus di Pojok Kiri Bawah -->
         <div class="fixed bottom-5 left-6 z-30 pointer-events-none hidden md:block">
-            <span class="px-3.5 py-1.5 rounded-sm bg-white/35 backdrop-blur-md border border-white/50 text-xs font-bold text-slate-800 shadow-sm"
+            <span class="px-3.5 py-1.5 rounded-sm bg-white/30 backdrop-blur-md border border-white/30 text-xs font-bold text-slate-300 shadow-sm"
                   style="font-family:'Cormorant Garamond',serif;">
                  Dibuat dengan sepenuh hati💙
             </span>
