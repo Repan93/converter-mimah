@@ -133,7 +133,7 @@ st.markdown(
         border: 1px solid rgba(255, 255, 255, 0.35) !important;
         color: #0f172a !important;
         font-size: 0.78rem !important;
-        font-weight: 600 !important;
+        font-weight: 900 !important;
         padding: 0.48rem 1.25rem !important;
         box-shadow: 0 8px 25px rgba(15, 23, 42, 0.18) !important;
         transition: all 0.25s ease !important;
