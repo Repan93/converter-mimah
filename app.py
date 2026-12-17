@@ -949,6 +949,9 @@ MEADOW_HTML = """
                 bgAudio.play().then(() => {
                     isPlaying = true;
                     btnSong.innerHTML = '⏸️ Jeda';
+                    lyricsOverlay.classList.remove('opacity-0', 'scale-95');
+                    lyricsOverlay.classList.add('opacity-100', 'scale-100');
+                    if (photoWrapper) photoWrapper.style.opacity = '0.15';
                 }).catch((err) => {
                     console.error("Audio error:", err);
                     alert("Error audio: " + err.name + " - " + err.message);
@@ -957,6 +960,9 @@ MEADOW_HTML = """
                 bgAudio.pause();
                 isPlaying = false;
                 btnSong.innerHTML = '🎵 Jatuh Hati';
+                lyricsOverlay.classList.add('opacity-0', 'scale-95');
+                lyricsOverlay.classList.remove('opacity-100', 'scale-100');
+                if (photoWrapper) photoWrapper.style.opacity = '1';
             }
         }
 
