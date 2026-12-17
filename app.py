@@ -935,7 +935,7 @@ MEADOW_HTML = """
                     lyricsOverlay.classList.add('opacity-100', 'scale-100');
                     if (photoWrapper) photoWrapper.style.opacity = '0.15';
                 }).catch(() => {
-                    alert("File jatuh_hati.mp3 belum ditemukan atau gagal diputar. Pastikan file ada satu folder dengan app.py.");
+                    alert("Error audio: " + err.name + " - " + err.message);
                 });
             } else {
                 bgAudio.pause();
