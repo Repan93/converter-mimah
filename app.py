@@ -776,18 +776,35 @@ MEADOW_HTML = """
 
         <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at center, transparent 58%, rgba(0,0,0,0.14) 100%);"></div>
 
-        <!-- Overlay Lirik Lagu -->
+        <!-- Overlay Lirik Lagu — Romantic Blush Glass -->
         <div id="lyrics-overlay"
-             class="fixed top-[42%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-[90%] max-w-2xl px-6 py-5 rounded-3xl bg-white/15 backdrop-blur-md border border-white/40 shadow-2xl text-center opacity-0 scale-95 pointer-events-none transition-all duration-700">
-            <div class="flex items-center justify-center gap-2">
+             class="fixed top-[42%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-[90%] max-w-2xl px-7 py-7 md:px-10 md:py-8 rounded-[28px] bg-gradient-to-br from-rose-50/75 via-white/65 to-pink-50/70 backdrop-blur-xl border border-white/80 shadow-[0_24px_60px_rgba(225,29,72,0.16),inset_0_1px_0_rgba(255,255,255,0.9)] text-center opacity-0 scale-95 pointer-events-none transition-all duration-700 overflow-hidden">
+
+            <!-- Hiasan tanda kutip lembut -->
+            <span class="pointer-events-none select-none absolute -top-3 left-5 text-7xl leading-none text-rose-400/20"
+                  style="font-family: Georgia, serif;">“</span>
+
+            <!-- Badge Judul Lagu -->
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/85 border border-rose-200/90 shadow-sm mb-4">
                 <span class="inline-block w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
-                <span id="song-meta" class="text-[11px] uppercase tracking-[0.25em] font-medium text-slate-800/80">Jatuh Hati — Raisa</span>
+                <span id="song-meta" class="text-[11px] uppercase tracking-[0.2em] font-bold text-rose-700">Jatuh Hati — Raisa</span>
             </div>
-            <p id="lyric-prev" class="lyric-fade italic text-base md:text-lg text-slate-700/40" style="font-family:'Cormorant Garamond',serif;">...</p>
-            <p id="lyric-current" class="lyric-fade italic font-semibold text-2xl md:text-4xl text-slate-900 my-1.5 leading-snug" style="font-family:'Cormorant Garamond',serif;">♪ (Spesial untuk Mimah tersayang 💖)</p>
-            <p id="lyric-next" class="lyric-fade italic text-base md:text-lg text-slate-700/50" style="font-family:'Cormorant Garamond',serif;">Ada ruang hatiku yang kau temukan</p>
-            <div class="w-48 mx-auto mt-3 h-1 bg-white/30 rounded-full overflow-hidden">
-                <div id="song-progress" class="h-full bg-slate-800/70 w-0 transition-all duration-300"></div>
+
+            <!-- Baris Lirik -->
+            <p id="lyric-prev"
+               class="lyric-fade text-sm md:text-base font-medium text-rose-950/40 min-h-[1.5rem] transition-all duration-500">...</p>
+
+            <p id="lyric-current"
+               class="lyric-fade font-semibold text-xl md:text-[1.75rem] text-rose-950 my-2.5 leading-relaxed tracking-tight min-h-[2.75rem]"
+               style="font-family:'Plus Jakarta Sans',sans-serif;">♪ (Spesial untuk Mimah tersayang 💖)</p>
+
+            <p id="lyric-next"
+               class="lyric-fade text-sm md:text-base font-medium text-rose-950/45 min-h-[1.5rem] transition-all duration-500">Ada ruang hatiku yang kau temukan</p>
+
+            <!-- Progress Bar Gradasi Rose -->
+            <div class="w-56 md:w-64 mx-auto mt-5 h-1.5 bg-rose-200/55 rounded-full overflow-hidden shadow-inner">
+                <div id="song-progress"
+                     class="h-full bg-gradient-to-r from-rose-400 via-pink-500 to-rose-500 w-0 rounded-full transition-all duration-300"></div>
             </div>
         </div>
 
@@ -1062,12 +1079,15 @@ MEADOW_HTML = """
                 tint.style.background = 'linear-gradient(180deg, rgba(186,230,253,0.08) 0%, rgba(254,249,195,0.12) 100%)';
                 caption.style.color = '#1e293b';
 
+                lyricsOverlay.style.background = 'linear-gradient(135deg, rgba(255,241,242,0.78), rgba(255,255,255,0.68), rgba(253,242,248,0.75))';
+                lyricsOverlay.style.borderColor = 'rgba(255,255,255,0.85)';
+                lyricCurrent.style.color = '#4c0519';
+                lyricPrev.style.color = 'rgba(76,5,25,0.42)';
+                lyricNext.style.color = 'rgba(76,5,25,0.48)';
+                songMeta.style.color = '#be123c';
+
                 sun.style.top = '3rem'; sun.style.right = '16%'; sun.style.boxShadow = '0 0 110px 45px rgba(253, 224, 71, 0.55)';
                 starEl.style.opacity = '0';
-                lyricCurrent.classList.replace('text-white', 'text-slate-900');
-                lyricPrev.classList.replace('text-slate-300/60', 'text-slate-700/40');
-                lyricNext.classList.replace('text-slate-300/70', 'text-slate-700/50');
-                songMeta.classList.replace('text-slate-200', 'text-slate-800/80');
             } else if (mood === 'sunset') {
                 sky.style.background = 'linear-gradient(180deg, #1e1b4b 0%, #831843 32%, #ea580c 68%, #fde047 100%)';
                 frame.style.background = 'rgba(255, 247, 237, 0.25)';
@@ -1078,12 +1098,15 @@ MEADOW_HTML = """
                 tint.style.background = 'linear-gradient(180deg, rgba(251,146,60,0.12) 0%, rgba(253,224,71,0.15) 100%)';
                 caption.style.color = '#fffbeb';
 
+                lyricsOverlay.style.background = 'linear-gradient(135deg, rgba(131,24,67,0.42), rgba(255,241,242,0.18))';
+                lyricsOverlay.style.borderColor = 'rgba(254,205,211,0.45)';
+                lyricCurrent.style.color = '#fff1f2';
+                lyricPrev.style.color = 'rgba(255,228,230,0.55)';
+                lyricNext.style.color = 'rgba(255,228,230,0.62)';
+                songMeta.style.color = '#9f1239';
+
                 sun.style.top = '44%'; sun.style.right = '46%'; sun.style.boxShadow = '0 0 130px 60px rgba(251, 146, 60, 0.7)';
                 starEl.style.opacity = '0.25';
-                lyricCurrent.classList.replace('text-slate-900', 'text-white');
-                lyricPrev.classList.replace('text-slate-700/40', 'text-slate-300/60');
-                lyricNext.classList.replace('text-slate-700/50', 'text-slate-300/70');
-                songMeta.classList.replace('text-slate-800/80', 'text-slate-200');
             } else {
                 sky.style.background = 'linear-gradient(180deg, #020617 0%, #0f172a 48%, #1e1b4b 100%)';
                 frame.style.background = 'rgba(255, 255, 255, 0.14)';
@@ -1094,15 +1117,17 @@ MEADOW_HTML = """
                 tint.style.background = 'linear-gradient(180deg, rgba(30,58,138,0.14) 0%, rgba(15,23,42,0.18) 100%)';
                 caption.style.color = '#f8fafc';
 
+                lyricsOverlay.style.background = 'linear-gradient(135deg, rgba(30,27,75,0.55), rgba(131,24,67,0.28))';
+                lyricsOverlay.style.borderColor = 'rgba(254,205,211,0.35)';
+                lyricCurrent.style.color = '#fff1f2';
+                lyricPrev.style.color = 'rgba(255,228,230,0.48)';
+                lyricNext.style.color = 'rgba(255,228,230,0.56)';
+                songMeta.style.color = '#be123c';
+
                 sun.style.top = '4.5rem'; sun.style.right = '18%'; sun.style.boxShadow = '0 0 80px 25px rgba(248, 250, 252, 0.35)';
                 starEl.style.opacity = '1';
-                lyricCurrent.classList.replace('text-slate-900', 'text-white');
-                lyricPrev.classList.replace('text-slate-700/40', 'text-slate-300/60');
-                lyricNext.classList.replace('text-slate-700/50', 'text-slate-300/70');
-                songMeta.classList.replace('text-slate-800/80', 'text-slate-200');
             }
         }
-
         window.addEventListener('resize', resize);
         setTimeout(() => { resize(); animate(); }, 80);
     </script>
