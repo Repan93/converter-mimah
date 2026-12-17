@@ -60,7 +60,7 @@ KATA_SEMANGAT_30_HARI = [
     "Semoga rezeki, kebahagiaan, dan kemudahan selalu mengalir deras buat kamu hari ini dan seterusnya.",
     "Fokus boleh, serius juga boleh, tapi senyum manisnya jangan sampai hilang ya hari ini 💙",
     "Kamu berhak bangga sama semua pencapaian kecil maupun besar yang sudah kamu lalui sampai detik ini.",
-    "Aku ingin jadi laptop kerja kamu, alasannya? agar aku selalu melihat senyum manismu dipagi hari, setiap hari.",
+    "Aku ingin menjadi kamera laptop kerjamu, alasannya? agar aku aku bisa mengawali hariku dengan melihat senyum manismu dipagi hari, setiap hari.",
     "Kerjaan memang nggak akan ada habisnya, jadi pastikan kamu tetap kasih ruang buat diri sendiri untuk bahagia ya.",
     "Semangat terus ya Mimah sayang! Dedikasi dan kesabaran kamu selama ini selalu bikin aku kagum.",
     "Semoga hati kamu hari ini secerah langit biru, bebas dari rasa cemas, dan penuh hal-hal menyenangkan 💙",
