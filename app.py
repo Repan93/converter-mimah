@@ -120,7 +120,7 @@ st.markdown(
     div.stButton {
         position: fixed !important;
         bottom: 20px !important;
-        right: 84px !important;
+        right: 184px !important;
         z-index: 999 !important;
         width: auto !important;
         margin: 0 !important;
