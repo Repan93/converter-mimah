@@ -773,7 +773,7 @@ MEADOW_HTML = """
 </head>
 <body>
     <!-- Pemutar Audio Lokal HTML5 (Presisi & Anti-Blokir) -->
-    <audio id="bg-audio" src="__AUDIO_LAGU__" loop preload="auto"></audio>
+    <audio id="bg-audio" src="https://raw.githubusercontent.com/Repan93/converter-mimah/refs/heads/main/jatuh_hati.mp3" loop preload="auto" crossorigin="anonymous"></audio>
 
     <div id="sky-container" class="relative w-screen h-screen overflow-hidden sky-transition"
          style="background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 32%, #fef9c3 78%, #fde68a 100%);">
@@ -1170,7 +1170,7 @@ MEADOW_HTML = """
 components.html(
     MEADOW_HTML
         .replace("__BG_FOTO__", BG_FOTO_URI)
-        .replace("__AUDIO_LAGU__", AUDIO_URI)
+      
         .replace("__LIRIK_JSON__", LIRIK_JSON),
     height=850
 )
