@@ -934,7 +934,8 @@ MEADOW_HTML = """
                     lyricsOverlay.classList.remove('opacity-0', 'scale-95');
                     lyricsOverlay.classList.add('opacity-100', 'scale-100');
                     if (photoWrapper) photoWrapper.style.opacity = '0.15';
-                }).catch(() => {
+                }).catch((err) => {
+                    console.error("Audio error:", err);
                     alert("Error audio: " + err.name + " - " + err.message);
                 });
             } else {
