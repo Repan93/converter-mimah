@@ -1,18 +1,20 @@
 import base64
 import datetime
 import io
+import json
 import os
 import re
 
 import pandas as pd
 import pdfplumber
 import pypdfium2 as pdfium
+import requests
 import streamlit as st
 import streamlit.components.v1 as components
 from openpyxl.styles import Alignment, Font, PatternFill
 
 # =====================================================================
-# MUAT FOTO BACKGROUND KE BASE64
+# MUAT FOTO & AUDIO LOKAL KE BASE64 + AMBIL LIRIK OTOMATIS
 # =====================================================================
 def muat_foto_background(nama_file="bg_mimah.jpeg"):
     """Mengubah file foto lokal menjadi Data URI Base64 agar menyatu di HTML."""
@@ -27,7 +29,66 @@ def muat_foto_background(nama_file="bg_mimah.jpeg"):
     return ""
 
 
+def muat_audio_base64(nama_file="jatuh_hati.mp3"):
+    """Mengubah file audio lokal menjadi Data URI Base64."""
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    full_path = os.path.join(base_dir, nama_file)
+    if os.path.exists(full_path):
+        with open(full_path, "rb") as f:
+            encoded = base64.b64encode(f.read()).decode("utf-8")
+        return f"data:audio/mpeg;base64,{encoded}"
+    return ""
+
+
+@st.cache_data(ttl=86400)
+def ambil_lirik_otomatis(judul, artis):
+    """Mengambil lirik tersinkronisasi (timestamp per detik) dari LRCLIB."""
+    url = "https://lrclib.net/api/get"
+    params = {"track_name": judul, "artist_name": artis}
+    try:
+        res = requests.get(url, params=params, timeout=5)
+        if res.status_code == 200:
+            data = res.json()
+            synced = data.get("syncedLyrics") or ""
+            lirik_list = []
+            for baris in synced.splitlines():
+                m = re.match(r"\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)", baris)
+                if m:
+                    menit = int(m.group(1))
+                    detik = float(m.group(2))
+                    teks = m.group(3).strip()
+                    if teks:
+                        lirik_list.append({
+                            "time": round(menit * 60 + detik, 2),
+                            "text": teks
+                        })
+            if lirik_list:
+                return lirik_list
+    except Exception:
+        pass
+    # Fallback jika offline / API tidak merespons
+    return [
+        {"time": 0, "text": "♪ (Spesial untuk Mimah tersayang 💖)"},
+        {"time": 15, "text": "Ada ruang hatiku yang kau temukan"},
+        {"time": 21, "text": "Sempat aku lupakan kini kau sentuh"},
+        {"time": 28, "text": "Aku bukan jatuh cinta"},
+        {"time": 32, "text": "Namun aku jatuh hati"},
+        {"time": 42, "text": "Ku terpikat pada tuturmu"},
+        {"time": 45.5, "text": "Aku tersihir jiwamu"},
+        {"time": 50, "text": "Terkagum pada pandangmu"},
+        {"time": 54, "text": "Caramu melihat dunia"},
+        {"time": 57, "text": "Kuharap kau tahu bahwa ku"},
+        {"time": 60.5, "text": "Terinspirasi hatimu"},
+        {"time": 65, "text": "Ku tak harus memilikimu"},
+        {"time": 68.5, "text": "Tapi bolehkah ku selalu di dekatmu?"},
+        {"time": 75, "text": "Ku tak harus memilikimu"},
+        {"time": 79, "text": "Tapi bolehkah ku selalu di dekatmu?"},
+    ]
+
+
 BG_FOTO_URI = muat_foto_background("bg_mimah.jpeg")
+AUDIO_URI = muat_audio_base64("jatuh_hati.mp3")
+LIRIK_JSON = json.dumps(ambil_lirik_otomatis("Jatuh Hati", "Raisa"), ensure_ascii=False)
 
 # =====================================================================
 # KONFIGURASI HALAMAN STREAMLIT
@@ -638,6 +699,7 @@ def generate_excel(meta, df, cek):
                 sel.font = font_header_hitam if sel.row == 1 else font_data
 
     return out.getvalue()
+
 # =====================================================================
 # DIALOG POP-UP KONVERTER BSI (100% MUNCUL DI ATAS KANVAS)
 # =====================================================================
@@ -689,7 +751,7 @@ def dialog_konverter():
             )
 
 # =====================================================================
-# KANVAS PADANG BUNGA, BINGKAI FOTO & PEMUTAR YOUTUBE
+# KANVAS PADANG BUNGA, BINGKAI FOTO & PEMUTAR AUDIO LOKAL
 # =====================================================================
 MEADOW_HTML = """
 <!DOCTYPE html>
@@ -710,11 +772,8 @@ MEADOW_HTML = """
     </style>
 </head>
 <body>
-    <!-- YouTube Direct Embed (Tanpa Blokir iframe_api saat Refresh) -->
-    <iframe id="yt-embed"
-            src="https://www.youtube.com/embed/f1lS_DwvuZw?enablejsapi=1&controls=0&loop=1&playlist=f1lS_DwvuZw&rel=0"
-            allow="autoplay; encrypted-media"
-            style="position:fixed; width:1px; height:1px; opacity:0.001; pointer-events:none; border:none;"></iframe>
+    <!-- Pemutar Audio Lokal HTML5 (Presisi & Anti-Blokir) -->
+    <audio id="bg-audio" src="__AUDIO_LAGU__" loop preload="auto"></audio>
 
     <div id="sky-container" class="relative w-screen h-screen overflow-hidden sky-transition"
          style="background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 32%, #fef9c3 78%, #fde68a 100%);">
@@ -828,27 +887,10 @@ MEADOW_HTML = """
 
     <script>
         const songConfig = {
-            duration: 215,
-            lyrics: [
-                { time: 0, text: "♪ (Spesial untuk Mimah tersayang 💖)" },
-                { time: 15, text: "Ada ruang hatiku yang kau temukan" },
-                { time: 21, text: "Sempat aku lupakan kini kau sentuh" },
-                { time: 28, text: "Aku bukan jatuh cinta" },
-                { time: 32, text: "Namun aku jatuh hati" },
-                { time: 42, text: "Ku terpikat pada tuturmu" },
-                { time: 45.5, text: "Aku tersihir jiwamu" },
-                { time: 50, text: "Terkagum pada pandangmu" },
-                { time: 54, text: "Caramu melihat dunia" },
-                { time: 57, text: "Kuharap kau tahu bahwa ku" },
-                { time: 60.5, text: "Terinspirasi hatimu" },
-                { time: 65, text: "Ku tak harus memilikimu" },
-                { time: 68.5, text: "Tapi bolehkah ku selalu di dekatmu?" },
-                { time: 75, text: "Ku tak harus memilikimu" },
-                { time: 79, text: "Tapi bolehkah ku selalu di dekatmu?" }
-            ]
+            lyrics: __LIRIK_JSON__
         };
 
-        const ytEmbed = document.getElementById('yt-embed');
+        const bgAudio = document.getElementById('bg-audio');
         const btnSong = document.getElementById('btn-song');
         const lyricsOverlay = document.getElementById('lyrics-overlay');
         const photoWrapper = document.getElementById('photo-card-wrapper');
@@ -859,53 +901,44 @@ MEADOW_HTML = """
         const songProgress = document.getElementById('song-progress');
 
         let isPlaying = false;
-        let elapsedSeconds = 0;
         let currentLyricIndex = -1;
-        let timerInterval = null;
 
-        function sendYTCommand(func) {
-            if (ytEmbed && ytEmbed.contentWindow) {
-                ytEmbed.contentWindow.postMessage(JSON.stringify({
-                    event: "command",
-                    func: func,
-                    args: []
-                }), "*");
-            }
-        }
+        // Sinkronisasi 100% mengikuti posisi detik asli file MP3
+        bgAudio.addEventListener('timeupdate', () => {
+            const t = bgAudio.currentTime;
+            const dur = bgAudio.duration || 215;
 
-        function updateLyricsTick() {
-            if (!isPlaying) return;
-            elapsedSeconds += 0.25;
-            if (elapsedSeconds >= songConfig.duration) elapsedSeconds = 0;
-
-            songProgress.style.width = `${Math.min(100, (elapsedSeconds / songConfig.duration) * 100)}%`;
+            songProgress.style.width = `${Math.min(100, (t / dur) * 100)}%`;
 
             let activeIdx = 0;
             for (let i = 0; i < songConfig.lyrics.length; i++) {
-                if (elapsedSeconds >= songConfig.lyrics[i].time) activeIdx = i;
+                if (t >= songConfig.lyrics[i].time) activeIdx = i;
                 else break;
             }
+
             if (activeIdx !== currentLyricIndex) {
                 currentLyricIndex = activeIdx;
                 lyricPrev.textContent = activeIdx > 0 ? songConfig.lyrics[activeIdx - 1].text : "";
                 lyricCurrent.textContent = songConfig.lyrics[activeIdx].text;
                 lyricNext.textContent = activeIdx < songConfig.lyrics.length - 1 ? songConfig.lyrics[activeIdx + 1].text : "♪";
             }
-        }
+        });
 
         function toggleSong() {
             if (!isPlaying) {
-                sendYTCommand("playVideo");
-                isPlaying = true;
-                btnSong.innerHTML = '⏸️ Jeda';
-                btnSong.classList.add('bg-rose-500', 'text-white');
-                btnSong.classList.remove('bg-white/65', 'text-slate-800');
-                lyricsOverlay.classList.remove('opacity-0', 'scale-95');
-                lyricsOverlay.classList.add('opacity-100', 'scale-100');
-                if (photoWrapper) photoWrapper.style.opacity = '0.15';
-                timerInterval = setInterval(updateLyricsTick, 250);
+                bgAudio.play().then(() => {
+                    isPlaying = true;
+                    btnSong.innerHTML = '⏸️ Jeda';
+                    btnSong.classList.add('bg-rose-500', 'text-white');
+                    btnSong.classList.remove('bg-white/65', 'text-slate-800');
+                    lyricsOverlay.classList.remove('opacity-0', 'scale-95');
+                    lyricsOverlay.classList.add('opacity-100', 'scale-100');
+                    if (photoWrapper) photoWrapper.style.opacity = '0.15';
+                }).catch(() => {
+                    alert("File jatuh_hati.mp3 belum ditemukan atau gagal diputar. Pastikan file ada satu folder dengan app.py.");
+                });
             } else {
-                sendYTCommand("pauseVideo");
+                bgAudio.pause();
                 isPlaying = false;
                 btnSong.innerHTML = '🎵 Jatuh Hati';
                 btnSong.classList.remove('bg-rose-500', 'text-white');
@@ -913,7 +946,6 @@ MEADOW_HTML = """
                 lyricsOverlay.classList.add('opacity-0', 'scale-95');
                 lyricsOverlay.classList.remove('opacity-100', 'scale-100');
                 if (photoWrapper) photoWrapper.style.opacity = '1';
-                clearInterval(timerInterval);
             }
         }
 
@@ -1135,7 +1167,13 @@ MEADOW_HTML = """
 </html>
 """
 
-components.html(MEADOW_HTML.replace("__BG_FOTO__", BG_FOTO_URI), height=850)
+components.html(
+    MEADOW_HTML
+        .replace("__BG_FOTO__", BG_FOTO_URI)
+        .replace("__AUDIO_LAGU__", AUDIO_URI)
+        .replace("__LIRIK_JSON__", LIRIK_JSON),
+    height=850
+)
 
 # =====================================================================
 # TOMBOL NATIVE MEMBUKA POP-UP DIALOG KONVERTER BSI
