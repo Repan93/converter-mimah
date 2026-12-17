@@ -126,7 +126,7 @@ st.markdown(
         margin: 0 !important;
     }
     div.stButton > button {
-        border-radius: 80px !important;
+        border-radius: 10px !important;
         background: rgba(255, 255, 255, 0.15) !important;
         backdrop-filter: blur(12px) !important;
         -webkit-backdrop-filter: blur(12px) !important;
