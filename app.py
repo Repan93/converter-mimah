@@ -879,7 +879,7 @@ MEADOW_HTML = """
             <span id="watermark-badge"
                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-rose-50/80 via-white/75 to-pink-50/80 backdrop-blur-md border border-rose-200/80 text-xs font-semibold text-rose-900 shadow-[0_8px_24px_rgba(225,29,72,0.12)] transition-all duration-700"
                   style="font-family:'Plus Jakarta Sans',sans-serif;">
-                💌 Dibuat dengan sepenuh hati 💙
+                💌 Dibuat dengan sepenuh hati
             </span>
         </div>
 
