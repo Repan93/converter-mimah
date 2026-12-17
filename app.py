@@ -149,12 +149,12 @@ st.markdown(
     }
 
     /* =================================================================
-       STYLING MODAL DIALOG KONVERTER BSI (BERSIH TANPA PINGGIRAN HITAM)
+       STYLING MODAL DIALOG KONVERTER BSI — ROMANTIC BLUSH GLASS
        ================================================================= */
     [data-testid="stDialog"] {
-        background: rgba(15, 23, 42, 0.12) !important;
-        backdrop-filter: blur(4px) !important;
-        -webkit-backdrop-filter: blur(4px) !important;
+        background: rgba(76, 5, 25, 0.14) !important;
+        backdrop-filter: blur(6px) !important;
+        -webkit-backdrop-filter: blur(6px) !important;
     }
 
     [data-testid="stDialog"] > div,
@@ -164,14 +164,14 @@ st.markdown(
     }
 
     [data-testid="stDialog"] [role="dialog"] {
-        background: rgba(255, 255, 255, 0.40) !important;
-        backdrop-filter: blur(24px) saturate(180%) !important;
-        -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-        border: 1.5px solid #ffffff !important;
-        border-radius: 26px !important;
-        color: #0f172a !important;
-        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14) !important;
-        padding: 1.5rem 1.8rem !important;
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 241, 242, 0.82) 100%) !important;
+        backdrop-filter: blur(26px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+        border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+        border-radius: 28px !important;
+        color: #4c0519 !important;
+        box-shadow: 0 24px 55px rgba(159, 18, 57, 0.14), 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+        padding: 1.6rem 1.9rem !important;
         overflow: hidden !important;
     }
 
@@ -179,19 +179,20 @@ st.markdown(
         background: transparent !important;
     }
 
+    /* Tombol Close (X) — Soft Rose */
     [data-testid="stDialog"] button[aria-label="Close"] {
-        background: #f1f5f9 !important;
-        border: 1px solid #cbd5e1 !important;
+        background: rgba(255, 241, 242, 0.9) !important;
+        border: 1px solid #fecdd3 !important;
         border-radius: 999px !important;
-        color: #334155 !important;
+        color: #9f1239 !important;
         width: 34px !important;
         height: 34px !important;
-        transition: all 0.2s ease !important;
+        transition: all 0.25s ease !important;
     }
     [data-testid="stDialog"] button[aria-label="Close"]:hover {
-        background: #fee2e2 !important;
-        border-color: #fca5a5 !important;
-        color: #dc2626 !important;
+        background: #ffe4e6 !important;
+        border-color: #fda4af !important;
+        color: #e11d48 !important;
         transform: rotate(90deg) !important;
     }
     [data-testid="stDialog"] button[aria-label="Close"] svg {
@@ -199,19 +200,20 @@ st.markdown(
         stroke: currentColor !important;
     }
 
+    /* Judul & Teks Utama Dialog */
     [data-testid="stDialog"] h2 {
         font-family: 'Plus Jakarta Sans', sans-serif !important;
-        font-size: 1.35rem !important;
+        font-size: 1.32rem !important;
         font-weight: 700 !important;
-        color: #0f172a !important;
+        color: #881337 !important;
         letter-spacing: -0.02em !important;
-        margin-bottom: 0.45rem !important;
+        margin-bottom: 0.55rem !important;
     }
     [data-testid="stDialog"] p,
     [data-testid="stDialog"] span,
     [data-testid="stDialog"] label,
     [data-testid="stDialog"] small {
-        color: #1e293b !important;
+        color: #4c0519 !important;
     }
 
     /* Banner Ucapan Penyemangat Harian — Warm & Romantic */
@@ -227,7 +229,6 @@ st.markdown(
         overflow: hidden !important;
     }
 
-    /* Hiasan tanda kutip lembut di sudut kiri atas */
     .daily-banner::before {
         content: "“" !important;
         position: absolute !important;
@@ -244,7 +245,7 @@ st.markdown(
         display: inline-block !important;
         padding: 0.28rem 1rem !important;
         border-radius: 999px !important;
-        background: rgba(255, 255, 255, 0.88) !important;
+        background: rgba(255, 255, 255, 0.9) !important;
         border: 1px solid #fecdd3 !important;
         font-family: 'Plus Jakarta Sans', sans-serif !important;
         font-size: 0.7rem !important;
@@ -270,32 +271,36 @@ st.markdown(
         letter-spacing: -0.01em !important;
     }
 
+    /* Area Dropzone Upload PDF — Soft Blush Dashed */
     [data-testid="stFileUploaderDropzone"] {
-        background: #f8fafc !important;
-        border-radius: 18px !important;
-        border: 1.5px dashed #38bdf8 !important;
-        padding: 1rem 1.25rem !important;
+        background: rgba(255, 255, 255, 0.78) !important;
+        border-radius: 20px !important;
+        border: 1.5px dashed #fda4af !important;
+        padding: 1.15rem 1.35rem !important;
+        transition: all 0.25s ease !important;
     }
     [data-testid="stFileUploaderDropzone"]:hover {
-        background: #f0f9ff !important;
-        border-color: #0284c7 !important;
+        background: #fff1f2 !important;
+        border-color: #f43f5e !important;
+        box-shadow: 0 8px 22px rgba(244, 63, 94, 0.1) !important;
     }
     [data-testid="stFileUploaderDropzone"] small {
-        color: #64748b !important;
+        color: #9f1239 !important;
+        opacity: 0.8 !important;
     }
     [data-testid="stFileUploaderDropzone"] button {
-        background: linear-gradient(135deg, #2563eb 0%, #38bdf8 100%) !important;
+        background: linear-gradient(135deg, #f43f5e 0%, #fb7185 100%) !important;
         color: #ffffff !important;
         border: none !important;
         border-radius: 999px !important;
-        padding: 0.42rem 1.15rem !important;
+        padding: 0.44rem 1.25rem !important;
         font-weight: 600 !important;
-        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25) !important;
+        box-shadow: 0 6px 16px rgba(244, 63, 94, 0.28) !important;
         transition: transform 0.2s ease, box-shadow 0.2s ease !important;
     }
     [data-testid="stFileUploaderDropzone"] button:hover {
         transform: translateY(-1px) !important;
-        box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35) !important;
+        box-shadow: 0 8px 20px rgba(244, 63, 94, 0.36) !important;
     }
     [data-testid="stFileUploaderDropzone"] button span,
     [data-testid="stFileUploaderDropzone"] button p,
@@ -304,44 +309,48 @@ st.markdown(
         fill: #ffffff !important;
     }
 
+    /* Daftar file yang sudah dipilih */
     [data-testid="stFileUploaderFile"] {
-        background: rgba(255, 255, 255, 0.85) !important;
-        border-radius: 12px !important;
-        padding: 0.4rem 0.75rem !important;
-        margin-top: 0.5rem !important;
+        background: rgba(255, 255, 255, 0.92) !important;
+        border: 1px solid #ffe4e6 !important;
+        border-radius: 14px !important;
+        padding: 0.45rem 0.85rem !important;
+        margin-top: 0.55rem !important;
     }
 
+    /* Metric Cards hasil konversi */
     [data-testid="stDialog"] [data-testid="stMetric"] {
-        background: rgba(255, 255, 255, 0.85) !important;
-        border: 1px solid rgba(226, 232, 240, 0.9) !important;
-        border-radius: 16px !important;
-        padding: 0.75rem 1rem !important;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04) !important;
+        background: rgba(255, 255, 255, 0.86) !important;
+        border: 1px solid #fecdd3 !important;
+        border-radius: 18px !important;
+        padding: 0.8rem 1rem !important;
+        box-shadow: 0 6px 16px rgba(225, 29, 72, 0.06) !important;
     }
     [data-testid="stDialog"] [data-testid="stMetricLabel"] p {
-        color: #64748b !important;
-        font-size: 0.76rem !important;
+        color: #9f1239 !important;
+        font-size: 0.75rem !important;
         font-weight: 600 !important;
     }
     [data-testid="stDialog"] [data-testid="stMetricValue"] div {
-        color: #0f172a !important;
+        color: #4c0519 !important;
         font-size: 1.05rem !important;
         font-weight: 700 !important;
     }
 
+    /* Tombol Download Excel — Rose Romantic Gradient */
     div.stDownloadButton > button {
         border-radius: 999px !important;
-        background: linear-gradient(135deg, #2563eb 0%, #38bdf8 100%) !important;
+        background: linear-gradient(135deg, #e11d48 0%, #fb7185 100%) !important;
         color: #ffffff !important;
         border: none !important;
         font-weight: 600 !important;
-        padding: 0.55rem 1.5rem !important;
-        box-shadow: 0 8px 22px rgba(37, 99, 235, 0.28) !important;
-        transition: all 0.2s ease !important;
+        padding: 0.6rem 1.6rem !important;
+        box-shadow: 0 8px 24px rgba(225, 29, 72, 0.28) !important;
+        transition: all 0.22s ease !important;
     }
     div.stDownloadButton > button:hover {
         transform: translateY(-2px) !important;
-        box-shadow: 0 12px 26px rgba(37, 99, 235, 0.36) !important;
+        box-shadow: 0 12px 28px rgba(225, 29, 72, 0.36) !important;
     }
     div.stDownloadButton > button p {
         color: #ffffff !important;
