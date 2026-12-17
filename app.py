@@ -557,29 +557,53 @@ def generate_excel(meta, df, cek):
         except ValueError: tgl = r["Date"]
         baris_list.append([tgl, r["FT Number"], r["Description"], r["Currency"], r["Amount"], r["DB"], r["CR"], r["Balance"]])
 
+    # Definisi font Arial 10
+    font_header = Font(name="Arial", size=10, bold=True, color="FFFFFF")
+    font_data = Font(name="Arial", size=10, bold=False, color="000000")
+    font_header_hitam = Font(name="Arial", size=10, bold=True, color="000000")
+
     with pd.ExcelWriter(out, engine="openpyxl") as writer:
+        # 1. Sheet Account Statement
         pd.DataFrame(baris_list, dtype=object).to_excel(writer, index=False, header=False, sheet_name="Account Statement")
         ws = writer.sheets["Account Statement"]
         hfill = PatternFill(start_color="1D4ED8", end_color="1D4ED8", fill_type="solid")
-        hfont = Font(bold=True, color="FFFFFF", size=11)
+
         for rb in range(1, len(baris_list) + 1):
             for ck in range(1, 9):
                 sel = ws.cell(row=rb, column=ck)
                 if rb in header_rows:
-                    sel.fill, sel.font, sel.alignment = hfill, hfont, Alignment(horizontal="center")
-                elif ck in (5, 8):
-                    sel.number_format, sel.alignment = "#,##0.00", Alignment(horizontal="right")
-                elif ck == 1:
-                    sel.number_format, sel.alignment = "yyyy-mm-dd hh:mm:ss", Alignment(horizontal="center")
+                    sel.fill = hfill
+                    sel.font = font_header
+                    sel.alignment = Alignment(horizontal="center")
+                else:
+                    sel.font = font_data
+                    if ck in (5, 8):
+                        sel.number_format = "#,##0.00"
+                        sel.alignment = Alignment(horizontal="right")
+                    elif ck == 1:
+                        sel.number_format = "yyyy-mm-dd hh:mm:ss"
+                        sel.alignment = Alignment(horizontal="center")
+
         for h, l in {"A": 22, "B": 24, "C": 68, "D": 12, "E": 18, "F": 8, "G": 8, "H": 20}.items():
             ws.column_dimensions[h].width = l
         ws.freeze_panes = "A2"
 
+        # 2. Sheet Account Summary
         meta_items = list(meta.items()) + [("", ""), ("Persembahan", "dibuat dengan sepenuh hati untuk mimah tersayang 💙")]
         pd.DataFrame(meta_items, columns=["Information", "Value"]).to_excel(writer, index=False, sheet_name="Account Summary")
-        pd.DataFrame([(n, "OK" if l else "TIDAK COCOK", r) for n, l, r in cek], columns=["Pemeriksaan", "Status", "Rincian"]).to_excel(writer, index=False, sheet_name="Validasi")
-    return out.getvalue()
+        ws_sum = writer.sheets["Account Summary"]
+        for row in ws_sum.iter_rows():
+            for sel in row:
+                sel.font = font_header_hitam if sel.row == 1 else font_data
 
+        # 3. Sheet Validasi
+        pd.DataFrame([(n, "OK" if l else "TIDAK COCOK", r) for n, l, r in cek], columns=["Pemeriksaan", "Status", "Rincian"]).to_excel(writer, index=False, sheet_name="Validasi")
+        ws_val = writer.sheets["Validasi"]
+        for row in ws_val.iter_rows():
+            for sel in row:
+                sel.font = font_header_hitam if sel.row == 1 else font_data
+
+    return out.getvalue()
 # =====================================================================
 # DIALOG POP-UP KONVERTER BSI (100% MUNCUL DI ATAS KANVAS)
 # =====================================================================
