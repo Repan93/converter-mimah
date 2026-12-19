@@ -123,7 +123,7 @@ KATA_SEMANGAT_30_HARI = [
     "Kamu berhak bangga sama semua pencapaian kecil maupun besar yang sudah kamu lalui sampai detik ini.",
     "Aku ingin menjadi kamera laptop kerjamu, alasannya? agar aku bisa mengawali hariku dengan melihat senyum manismu dipagi hari, setiap hari.",
     "Terimakasih telah menjadi warna dihidupku, aku akan selalu berusaha menjadi canvas terbaik agar warnamu semakin bersinar.",
-    "Terimakasih telah menjadi warna dihidupku, aku akan selalu berusaha menjadi canvas terbaik agar warnamu semakin bersinar",
+    "Aku tidak tahu apa yang ada di dalam dirimu, yang ku tahu daya tarikmu melebihi gravitasi bumi, hingga menarik seluruh perhatianku untuk selalu memikirkanmu",
     "Semoga hati kamu hari ini secerah langit biru, bebas dari rasa cemas, dan penuh hal-hal menyenangkan 💙",
     "Ketelitian kamu memang luar biasa, tapi jangan terlalu keras sama diri sendiri ya. Kamu sudah melakukan yang terbaik.",
     "Nanti kalau kerjaan sudah beres, jangan lupa kasih hadiah kecil buat diri sendiri—alpukat kocok atau istirahat yang nyenyak!",
